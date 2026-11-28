@@ -5,10 +5,9 @@ correspondência R↔Python fica em `mapeamento.md`; o protocolo de validação,
 
 ## Pendente
 
-- decidir se o próximo corte mantém `0.6.0` ou recebe versão `0.7.0`, revisar os diffs dos
-  dois repositórios e, somente com autorização explícita, executar commit, push e release;
-- depois da decisão de versão, repetir o checklist de release de `deploy.md` sobre os
-  artefatos definitivos. A validação local atual não autoriza publicação.
+- integrar o worktree coordenado de `daltoolboxdp` somente após revisão/autorização; a
+  dependência Python 0.6.0 já está publicada e o pacote R continua validado localmente;
+- definir o escopo e a versão do próximo marco antes de iniciar novas implementações.
 
 ## Regras permanentes
 

@@ -1,18 +1,17 @@
 # Próxima retomada — pydaltoolboxdp / daltoolboxdp
 
-O trabalho técnico do marco Deep ++ está concluído e validado localmente em 2026-11-28.
+O marco Deep ++ 0.6.0 foi publicado no PyPI e enviado ao GitHub em 2026-11-28.
 Leia `develop/{planejamento,historico,mapeamento,parity,deploy}.md` antes de agir e preserve
 os worktrees locais dos dois repositórios.
 
 ## Falta decidir
 
-1. revisar os diffs de `pydaltoolboxdp` e `daltoolboxdp`;
-2. decidir se o próximo corte permanece `0.6.0` ou passa a `0.7.0`;
-3. após a decisão, atualizar a versão se necessário e repetir `ruff`, pytest, build,
-   `twine check`, instalação isolada, gates reticulate e `R CMD check`;
-4. somente com autorização explícita do Eduardo, fazer commit, push e publicação.
+1. revisar e integrar o worktree ainda local de `daltoolboxdp`;
+2. definir o escopo e a versão do próximo marco;
+3. manter commit, push e publicação condicionados a autorização explícita.
 
 Estado validado: 57 testes e `ruff` verdes; 36 notebooks Python e 54 fontes R renderizados
 sem erro; links renderizados válidos; wheel 0.6.0 testada em venv CPU; todos os gates
-reticulate exatos a `1e-7`; pacote R com `R CMD check --no-manual` em status OK. Não houve
-commit, push, release ou upload neste marco.
+reticulate exatos a `1e-7`; pacote R com `R CMD check --no-manual` em status OK. O commit
+Python `bfc27d2` está em `origin/main`; wheel e sdist 0.6.0 estão no PyPI e a wheel pública
+foi reinstalada sem cache com sucesso.

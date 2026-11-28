@@ -23,6 +23,10 @@ Nenhuma publicação ocorre sem autorização explícita do Eduardo.
   `twine check`, foram publicados com autorização explícita e a wheel pública foi instalada
   sem cache em venv isolado. Os três modelos passaram em smoke tests de treino e previsão;
   o pacote R instalado do GitHub usou essa distribuição pública via reticulate em 2026-11-28.
+- `0.6.0` — adiciona `HanAutoencoder` e `HcpWaypoint`, completa os exemplos e a matriz de
+  maturidade Deep ++; wheel e sdist passaram por `twine check` e foram publicados com
+  autorização explícita em 2026-11-28. A wheel pública foi reinstalada sem cache em venv
+  CPU e confirmou versão, origem em `site-packages` e importação das novas famílias.
 
 Checklist por release:
 
@@ -34,14 +38,6 @@ Checklist por release:
 6. `python -m build` e `twine check dist/*`;
 7. testar instalação da wheel em venv novo;
 8. somente após autorização: upload e verificação do endpoint versionado do PyPI.
-
-## Preparado localmente
-
-- `0.6.0` — adiciona `HanAutoencoder` e `HcpWaypoint`, com referências congeladas, gate
-  R↔Python e exemplos das 12 configurações Deep. `ruff`, 57 testes, build, `twine check`,
-  instalação CPU isolada, smoke tests, todos os gates reticulate e o `R CMD check` do pacote
-  R passaram em 2026-11-28. O corte continua apenas local e a versão final ainda deve ser
-  decidida antes de repetir o checklist sobre os artefatos definitivos.
 
 O pacote R compatível declara a versão mínima de pydaltoolboxdp e o README registra a matriz
 de compatibilidade R↔Python. Isso não substitui autorização explícita para publicar.

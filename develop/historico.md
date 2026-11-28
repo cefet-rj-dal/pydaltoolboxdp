@@ -152,7 +152,7 @@
   previsões finitas. O daltoolboxdp foi instalado de `GitHub/main` em biblioteca R isolada e
   executou `torch_ts_mlp` via reticulate contra o pacote Python público.
 
-## Harbinger Deep — 0.6.0 local (2026-11-28)
+## Harbinger Deep — 0.6.0 (2026-11-28)
 
 - Implementados `HanAutoencoder` e `HcpWaypoint` sobre `pyharbinger.Harbinger`, reutilizando
   os sete encoder-decoders Deep ++ e o contrato de normalização do pytspredit.
@@ -167,7 +167,6 @@
 - Os 12 exemplos R, seus scripts e figuras foram transferidos do harbinger para o
   daltoolboxdp; os contratos genéricos R permaneceram no pacote-base para compatibilidade.
 - A memória ativa de harbinger e pyharbinger foi atualizada antes/depois da intervenção.
-  O corte permanece local, sem publicação, commit ou push.
 
 ## Reestruturação dos exemplos e gates de maturidade (2026-11-28)
 
@@ -195,4 +194,8 @@
   passou em `R CMD check --no-manual` com status OK numa biblioteca isolada.
 - A auditoria das 22 classes exportadas encontrou `References:`/`Porting:` em todas elas e
   todos os créditos pessoais do Python também no `DESCRIPTION` R. A compatibilidade e a
-  instalação limpa foram documentadas nos READMEs. Nada foi publicado, commitado ou enviado.
+  instalação limpa foram documentadas nos READMEs.
+- Com autorização explícita, o código foi enviado ao `main` no commit `bfc27d2`; wheel e
+  sdist 0.6.0 foram publicados no PyPI. A wheel pública foi reinstalada sem cache em venv
+  CPU e confirmou versão 0.6.0, origem em `site-packages` e as classes de autoencoder,
+  séries temporais, anomalias e mudança de conceito.
