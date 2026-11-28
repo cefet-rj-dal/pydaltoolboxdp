@@ -199,3 +199,7 @@
   sdist 0.6.0 foram publicados no PyPI. A wheel pública foi reinstalada sem cache em venv
   CPU e confirmou versão 0.6.0, origem em `site-packages` e as classes de autoencoder,
   séries temporais, anomalias e mudança de conceito.
+- Confirmada a integração dos repositórios irmãos em `origin`: `daltoolboxdp` (`9a777a0`) e
+  `harbinger` (`f850d98a`). Na auditoria do `daltoolboxdp`, foram removidos do rastreamento
+  Git os artefatos `daltoolboxdp_1.3.767.tar.gz` e `daltoolboxdp.Rcheck/`, com inclusão de
+  `*.tar.gz` e `*.Rcheck/` no `.gitignore`.
