@@ -6,7 +6,7 @@ os worktrees locais dos dois repositórios.
 
 ## Falta decidir
 
-1. revisar e integrar o worktree ainda local de `daltoolboxdp`;
+1. revisar e integrar os worktrees ainda locais de `daltoolboxdp` e `harbinger`;
 2. definir o escopo e a versão do próximo marco;
 3. manter commit, push e publicação condicionados a autorização explícita.
 

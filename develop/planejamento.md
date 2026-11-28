@@ -5,8 +5,9 @@ correspondência R↔Python fica em `mapeamento.md`; o protocolo de validação,
 
 ## Pendente
 
-- integrar o worktree coordenado de `daltoolboxdp` somente após revisão/autorização; a
-  dependência Python 0.6.0 já está publicada e o pacote R continua validado localmente;
+- integrar os worktrees coordenados de `daltoolboxdp` e `harbinger` somente após
+  revisão/autorização; a dependência Python 0.6.0 já está publicada e o pacote R continua
+  validado localmente;
 - definir o escopo e a versão do próximo marco antes de iniciar novas implementações.
 
 ## Regras permanentes
