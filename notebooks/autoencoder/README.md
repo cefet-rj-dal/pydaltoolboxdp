@@ -16,3 +16,5 @@ Deep ++ autoencoders follow the transformation contracts from `pydaltoolbox`.
 - [15 — stacked encoder-decoder](15-autoenc-stacked-ed.md): reconstruct hierarchical bottlenecks.
 - [16 — variational encoder-decoder](16-autoenc-variational-ed.md): reconstruct latent samples.
 - [17 — adversarial encoder-decoder](17-autoenc-adv-ed.md): reconstruct adversarial codes.
+- [21 — static validation with patience](21-autoenc-ed-static-patience.md): stop on a fixed validation tail.
+- [22 — dynamic validation with patience](22-autoenc-ed-dynamic-patience.md): stop on reshuffled validation partitions.

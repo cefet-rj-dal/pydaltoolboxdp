@@ -48,3 +48,36 @@ Legenda: ✅ implementado · 🔜 próximo · ⬜ planejado · 🗑 redundante/r
 
 Os contratos/orquestrações genéricos permanecem no harbinger. Os modelos concretos e todos
 os exemplos que usam um backend Deep ++ pertencem a daltoolboxdp/pydaltoolboxdp.
+
+## Cobertura dos exemplos R ↔ Python
+
+Os caminhos abaixo são relativos a `notebooks/` de cada DP. Um par é conceitual: R exercita
+o adaptador S3/reticulate e Python exercita diretamente a implementação compartilhada.
+
+| Finalidade | `daltoolboxdp` (R) | `pydaltoolboxdp` (Python) | Cobertura |
+|---|---|---|---|
+| autoencoders base | `autoencoder/01`--`07`, `11`--`17` | `autoencoder/01`--`07`, `11`--`17` | 14 ↔ 14 |
+| early stopping de autoencoder | `autoencoder/21`, `22` | `autoencoder/21`, `22` | 2 ↔ 2 |
+| classificação | `classification/05`, `07`, `08` | `classification/01`, `02`, `03` | 3 ↔ 3 |
+| regressão | `regression/01`--`03` | `regression/01`--`03` | 3 ↔ 3; Boston no R e diabetes no Python são documentados |
+| representação e previsão TS | `timeseries/01`, `02`, `11`--`13`, `21`, `22` | `timeseries/04`, `05`, `01`--`03`, `06`, `07` | 7 ↔ 7 |
+| previsão multivariada | `multivariate/16`--`18` | `multivariate/01`--`03` | 3 ↔ 3 |
+| ambiente | `gpu/00` | `gpu/00` | 1 ↔ 1 |
+| eventos Deep ++ | 12 casos em `anomalies/` e `change_point/` | 12 configurações em `events/01`--`03` | 12 ↔ 12 |
+
+### Matriz explícita dos eventos
+
+| Exemplo R | Configuração no notebook Python |
+|---|---|
+| `anomalies/34-regression-ml-hanr_ml_lstm.Rmd` | `events/01-hanr-ml-deep.md`: `HanrMl` + `TsLstm` |
+| `anomalies/35-regression-ml-hanr_ml_conv1d.Rmd` | `events/01-hanr-ml-deep.md`: `HanrMl` + `TsConv1D` |
+| `anomalies/80-autoencoder-han_autoenc_ed.Rmd` | `events/02-han-autoencoder.md`: `HanAutoencoder` + `AutoencEd` |
+| `anomalies/81-autoencoder-han_autoenc_denoise_ed.Rmd` | `events/02-han-autoencoder.md`: `HanAutoencoder` + `AutoencDenoiseEd` |
+| `anomalies/82-autoencoder-han_autoenc_conv_ed.Rmd` | `events/02-han-autoencoder.md`: `HanAutoencoder` + `AutoencConvEd` |
+| `anomalies/83-autoencoder-han_autoenc_lstm_ed.Rmd` | `events/02-han-autoencoder.md`: `HanAutoencoder` + `AutoencLstmEd` |
+| `anomalies/84-autoencoder-han_autoenc_stacked_ed.Rmd` | `events/02-han-autoencoder.md`: `HanAutoencoder` + `AutoencStackedEd` |
+| `anomalies/85-autoencoder-han_autoenc_variational_ed.Rmd` | `events/02-han-autoencoder.md`: `HanAutoencoder` + `AutoencVariationalEd` |
+| `anomalies/86-autoencoder-han_autoenc_adv_ed.Rmd` | `events/02-han-autoencoder.md`: `HanAutoencoder` + `AutoencAdvEd` |
+| `change_point/11-waypoint-hcp_waypoint_ed.Rmd` | `events/03-hcp-waypoint.md`: `HcpWaypoint` + `AutoencEd` |
+| `change_point/12-waypoint-hcp_waypoint_lstm.Rmd` | `events/03-hcp-waypoint.md`: `HcpWaypoint` + `AutoencLstmEd` |
+| `change_point/13-waypoint-hcp_waypoint_conv.Rmd` | `events/03-hcp-waypoint.md`: `HcpWaypoint` + `AutoencConvEd` |

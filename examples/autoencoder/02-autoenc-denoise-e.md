@@ -145,7 +145,7 @@ pd.DataFrame(encoded, columns=["z1", "z2", "z3"]).head()
       <th>4</th>
       <td>-0.847749</td>
       <td>-0.254023</td>
-      <td>0.735582</td>
+      <td>0.735581</td>
     </tr>
   </tbody>
 </table>

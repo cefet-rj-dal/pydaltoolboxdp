@@ -59,22 +59,22 @@ for offset, (name, (encoder_class, options)) in enumerate(families.items()):
     denoising [] {'TP': 0, 'FP': 0, 'FN': 1, 'TN': 100, 'confMatrix':                  event_TRUE  event_FALSE
     detection_TRUE            0            0
     detection_FALSE           1          100, 'accuracy': 0.9900990099009901, 'sensitivity': 0.0, 'specificity': 1.0, 'prevalence': 0.009900990099009901, 'PPV': nan, 'NPV': 0.9900990099009901, 'detection_rate': 0.0, 'detection_prevalence': 0.0, 'balanced_accuracy': 0.5, 'precision': nan, 'recall': 0.0, 'F1': nan}
-    
-
     convolutional [] {'TP': 0, 'FP': 0, 'FN': 1, 'TN': 100, 'confMatrix':                  event_TRUE  event_FALSE
     detection_TRUE            0            0
     detection_FALSE           1          100, 'accuracy': 0.9900990099009901, 'sensitivity': 0.0, 'specificity': 1.0, 'prevalence': 0.009900990099009901, 'PPV': nan, 'NPV': 0.9900990099009901, 'detection_rate': 0.0, 'detection_prevalence': 0.0, 'balanced_accuracy': 0.5, 'precision': nan, 'recall': 0.0, 'F1': nan}
+
+
     lstm [] {'TP': 0, 'FP': 0, 'FN': 1, 'TN': 100, 'confMatrix':                  event_TRUE  event_FALSE
     detection_TRUE            0            0
     detection_FALSE           1          100, 'accuracy': 0.9900990099009901, 'sensitivity': 0.0, 'specificity': 1.0, 'prevalence': 0.009900990099009901, 'PPV': nan, 'NPV': 0.9900990099009901, 'detection_rate': 0.0, 'detection_prevalence': 0.0, 'balanced_accuracy': 0.5, 'precision': nan, 'recall': 0.0, 'F1': nan}
-    
-
     stacked [] {'TP': 0, 'FP': 0, 'FN': 1, 'TN': 100, 'confMatrix':                  event_TRUE  event_FALSE
     detection_TRUE            0            0
     detection_FALSE           1          100, 'accuracy': 0.9900990099009901, 'sensitivity': 0.0, 'specificity': 1.0, 'prevalence': 0.009900990099009901, 'PPV': nan, 'NPV': 0.9900990099009901, 'detection_rate': 0.0, 'detection_prevalence': 0.0, 'balanced_accuracy': 0.5, 'precision': nan, 'recall': 0.0, 'F1': nan}
     variational [] {'TP': 0, 'FP': 0, 'FN': 1, 'TN': 100, 'confMatrix':                  event_TRUE  event_FALSE
     detection_TRUE            0            0
     detection_FALSE           1          100, 'accuracy': 0.9900990099009901, 'sensitivity': 0.0, 'specificity': 1.0, 'prevalence': 0.009900990099009901, 'PPV': nan, 'NPV': 0.9900990099009901, 'detection_rate': 0.0, 'detection_prevalence': 0.0, 'balanced_accuracy': 0.5, 'precision': nan, 'recall': 0.0, 'F1': nan}
+
+
     adversarial [] {'TP': 0, 'FP': 0, 'FN': 1, 'TN': 100, 'confMatrix':                  event_TRUE  event_FALSE
     detection_TRUE            0            0
     detection_FALSE           1          100, 'accuracy': 0.9900990099009901, 'sensitivity': 0.0, 'specificity': 1.0, 'prevalence': 0.009900990099009901, 'PPV': nan, 'NPV': 0.9900990099009901, 'detection_rate': 0.0, 'detection_prevalence': 0.0, 'balanced_accuracy': 0.5, 'precision': nan, 'recall': 0.0, 'F1': nan}

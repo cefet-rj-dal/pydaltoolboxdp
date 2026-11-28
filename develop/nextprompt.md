@@ -1,18 +1,18 @@
-Retomada do pydaltoolboxdp (C:\Git\dal\pydaltoolboxdp), camada **Deep ++**. Leia integralmente
-`develop/{planejamento,historico,mapeamento,parity,deploy}.md` antes de agir.
+# Próxima retomada — pydaltoolboxdp / daltoolboxdp
 
-Arquitetura travada: pydaltoolboxdp é a única implementação Python; daltoolboxdp importa as
-classes via reticulate e perderá `inst/python` família a família, somente após paridade.
-Exemplos concretos Deep ++ pertencem aos dois pacotes DP, não aos pacotes-base.
+O trabalho técnico do marco Deep ++ está concluído e validado localmente em 2026-11-28.
+Leia `develop/{planejamento,historico,mapeamento,parity,deploy}.md` antes de agir e preserve
+os worktrees locais dos dois repositórios.
 
-Estado: 0.5.0 está publicado no PyPI. O corte 0.6.0 está concluído localmente com
-`HanAutoencoder` e `HcpWaypoint` sobre `pyharbinger.Harbinger`, referências congeladas,
-gate R↔Python exato a `1e-7` e pares Python executados para as 12 configurações Deep.
-Os exemplos R foram transferidos do harbinger para daltoolboxdp sem remover os contratos
-genéricos do pacote-base. As memórias de harbinger/pyharbinger registram a nova propriedade.
+## Falta decidir
 
-Próximo corte: maturidade 0.7.0 — auditoria de zero backend embarcado, cobertura integral
-dos exemplos Deep ++ nos dois DP, matriz de paridade, crédito e instalação CPU limpa.
+1. revisar os diffs de `pydaltoolboxdp` e `daltoolboxdp`;
+2. decidir se o próximo corte permanece `0.6.0` ou passa a `0.7.0`;
+3. após a decisão, atualizar a versão se necessário e repetir `ruff`, pytest, build,
+   `twine check`, instalação isolada, gates reticulate e `R CMD check`;
+4. somente com autorização explícita do Eduardo, fazer commit, push e publicação.
 
-O planejamento contém apenas trabalho pendente; toda conclusão vai para o histórico. Não
-fazer novas publicações, commits ou push sem autorização explícita do Eduardo.
+Estado validado: 57 testes e `ruff` verdes; 36 notebooks Python e 54 fontes R renderizados
+sem erro; links renderizados válidos; wheel 0.6.0 testada em venv CPU; todos os gates
+reticulate exatos a `1e-7`; pacote R com `R CMD check --no-manual` em status OK. Não houve
+commit, push, release ou upload neste marco.

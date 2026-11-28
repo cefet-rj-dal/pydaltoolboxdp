@@ -125,7 +125,7 @@ reconstructed.head()
       <th>0</th>
       <td>0.653742</td>
       <td>0.774899</td>
-      <td>0.716162</td>
+      <td>0.716163</td>
       <td>0.887792</td>
       <td>0.702839</td>
     </tr>
@@ -216,7 +216,7 @@ pd.DataFrame({"mse": mse, "R2": pd.Series(r2)})
     <tr>
       <th>t2</th>
       <td>0.039065</td>
-      <td>0.982576</td>
+      <td>0.982575</td>
     </tr>
     <tr>
       <th>t1</th>

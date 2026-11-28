@@ -47,6 +47,8 @@ for offset, (name, (encoder_class, options)) in enumerate(families.items()):
     dense [93] 0.6358322683844724 {'TP': 0, 'FP': 1, 'FN': 1, 'TN': 99, 'confMatrix':                  event_TRUE  event_FALSE
     detection_TRUE            0            1
     detection_FALSE           1           99, 'accuracy': 0.9801980198019802, 'sensitivity': 0.0, 'specificity': 0.99, 'prevalence': 0.009900990099009901, 'PPV': 0.0, 'NPV': 0.99, 'detection_rate': 0.0, 'detection_prevalence': 0.009900990099009901, 'balanced_accuracy': 0.495, 'precision': 0.0, 'recall': 0.0, 'F1': nan}
+
+
     lstm [94] 0.3797072955062764 {'TP': 0, 'FP': 1, 'FN': 1, 'TN': 99, 'confMatrix':                  event_TRUE  event_FALSE
     detection_TRUE            0            1
     detection_FALSE           1           99, 'accuracy': 0.9801980198019802, 'sensitivity': 0.0, 'specificity': 0.99, 'prevalence': 0.009900990099009901, 'PPV': 0.0, 'NPV': 0.99, 'detection_rate': 0.0, 'detection_prevalence': 0.009900990099009901, 'balanced_accuracy': 0.495, 'precision': 0.0, 'recall': 0.0, 'F1': nan}

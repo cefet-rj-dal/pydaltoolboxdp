@@ -67,3 +67,10 @@ extension layer. GPU use is optional; models run on CPU by default.
 | 0.4.x | development checkout | adds tabular classification and regression |
 | 0.5.x | 1.3.767 from GitHub `main` | adds one-step and multi-step time-series forecasting |
 | 0.6.x | development checkout | adds deep anomaly and Waypoint change-point detection |
+
+## Examples
+
+Executable notebook sources are indexed in [`notebooks/README.md`](notebooks/README.md).
+Their rendered outputs, figures, and captured results are indexed in
+[`examples/README.md`](examples/README.md). The matching R examples live in the sibling
+`daltoolboxdp` package and exercise these same implementations through `reticulate`.

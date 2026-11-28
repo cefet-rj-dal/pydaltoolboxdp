@@ -3,3 +3,5 @@
 Deep ++ regressors follow the regression contract from `pydaltoolbox`.
 
 - [01 — PyTorch MLP](01-torch-reg-mlp.md): configurable neural regression.
+- [02 — PyTorch MLP with static patience](02-torch-reg-mlp-static-patience.md): early stopping on a fixed validation tail.
+- [03 — PyTorch MLP with dynamic patience](03-torch-reg-mlp-dynamic-patience.md): early stopping on reshuffled validation.

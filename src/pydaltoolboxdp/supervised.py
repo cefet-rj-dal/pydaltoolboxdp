@@ -357,7 +357,7 @@ class _TorchMlpMixin:
         frame = pd.DataFrame(data)
         if self.x is not None and set(self.x).issubset(frame.columns):
             frame = frame[self.x]
-        array = frame.to_numpy(dtype=np.float32)
+        array = frame.to_numpy(dtype=np.float32, copy=True)
         if array.ndim != 2 or array.shape[1] != self.input_size:
             raise ValueError(f"expected {self.input_size} predictor columns")
         return torch.from_numpy(array)
@@ -432,7 +432,9 @@ class TorchClaMlp(_TorchMlpMixin, Classification):
             raise ValueError(
                 f"input_size is {self.input_size}, but fitted data has {len(self.x)} predictors"
             )
-        features = torch.from_numpy(frame[self.x].to_numpy(dtype=np.float32))
+        features = torch.from_numpy(
+            frame[self.x].to_numpy(dtype=np.float32, copy=True)
+        )
         mapping = {label: index for index, label in enumerate(self.slevels)}
         targets = torch.tensor(
             [mapping[value] for value in frame[self.attribute].astype(object)],
@@ -518,9 +520,11 @@ class TorchRegMlp(_TorchMlpMixin, Regression):
             raise ValueError(
                 f"input_size is {self.input_size}, but fitted data has {inferred} predictors"
             )
-        features = torch.from_numpy(frame[self.x].to_numpy(dtype=np.float32))
+        features = torch.from_numpy(
+            frame[self.x].to_numpy(dtype=np.float32, copy=True)
+        )
         targets = torch.from_numpy(
-            frame[self.attribute].to_numpy(dtype=np.float32).reshape(-1, 1)
+            frame[self.attribute].to_numpy(dtype=np.float32, copy=True).reshape(-1, 1)
         )
         self._train(features, targets, nn.MSELoss())
         return self

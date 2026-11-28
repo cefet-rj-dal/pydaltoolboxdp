@@ -38,8 +38,10 @@ Checklist por release:
 ## Preparado localmente
 
 - `0.6.0` — adiciona `HanAutoencoder` e `HcpWaypoint`, com referências congeladas, gate
-  R↔Python e exemplos das 12 configurações Deep. Ainda precisa dos gates finais de build,
-  instalação isolada e pacote R antes de qualquer pedido de publicação.
+  R↔Python e exemplos das 12 configurações Deep. `ruff`, 57 testes, build, `twine check`,
+  instalação CPU isolada, smoke tests, todos os gates reticulate e o `R CMD check` do pacote
+  R passaram em 2026-11-28. O corte continua apenas local e a versão final ainda deve ser
+  decidida antes de repetir o checklist sobre os artefatos definitivos.
 
-O pacote R compatível deve declarar uma versão mínima de pydaltoolboxdp. A matriz de
-compatibilidade R↔Python será registrada no README antes do primeiro release público.
+O pacote R compatível declara a versão mínima de pydaltoolboxdp e o README registra a matriz
+de compatibilidade R↔Python. Isso não substitui autorização explícita para publicar.

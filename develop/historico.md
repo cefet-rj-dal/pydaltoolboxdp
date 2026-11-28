@@ -168,3 +168,31 @@
   daltoolboxdp; os contratos genéricos R permaneceram no pacote-base para compatibilidade.
 - A memória ativa de harbinger e pyharbinger foi atualizada antes/depois da intervenção.
   O corte permanece local, sem publicação, commit ou push.
+
+## Reestruturação dos exemplos e gates de maturidade (2026-11-28)
+
+- Consolidada no pacote R a mudança das 54 fontes de `Rmd/` para `notebooks/`; referências,
+  índices e links foram atualizados, e o conversor novo passou a gerar apenas Markdown,
+  scripts R e figuras sob `examples/`.
+- Auditados 45 exemplos concretos R contra 36 notebooks Python. A diferença é intencional:
+  os 12 casos de eventos R estão cobertos por 12 configurações explícitas em três notebooks
+  Python agregadores. A matriz por finalidade ficou registrada em `mapeamento.md`.
+- Completados e renderizados os exemplos Python de early stopping, séries temporais e
+  ambiente GPU/CPU. Os 36 notebooks renderizaram sem traceback; os 54 notebooks R foram
+  regenerados sem erros embutidos e todos os links dos resultados renderizados são válidos.
+- Confirmada a ausência dos exemplos concretos Deep ++ nos seis pacotes-base auditados e a
+  ausência de `source_python`, `system.file(..., "python", ...)` e `inst/python` no pacote R.
+- Removidos 41 `.docx` obsoletos das seis árvores `examples/**/doc` do pacote R após confirmar
+  que o conversor e os índices não os consomem; os arquivos continuam recuperáveis pelo Git.
+- Corrigida a cópia defensiva de arrays NumPy antes de `torch.from_numpy` nas famílias
+  supervisionada e temporal, eliminando o aviso de memória somente leitura. Os gates dessas
+  famílias também passaram com warnings promovidos a erro.
+- `ruff` passou e os 57 testes passaram. Wheel e sdist 0.6.0 passaram por `twine check`; a
+  wheel foi instalada em venv CPU limpo e passou nos smoke tests de autoencoder, eventos e
+  séries temporais.
+- Todos os gates reticulate passaram a `1e-7`; nos eventos, as diferenças máximas foram
+  `2.7e-15` e `1.5e-14`, com evento e `tau` idênticos. O pacote R construído do estado final
+  passou em `R CMD check --no-manual` com status OK numa biblioteca isolada.
+- A auditoria das 22 classes exportadas encontrou `References:`/`Porting:` em todas elas e
+  todos os créditos pessoais do Python também no `DESCRIPTION` R. A compatibilidade e a
+  instalação limpa foram documentadas nos READMEs. Nada foi publicado, commitado ou enviado.

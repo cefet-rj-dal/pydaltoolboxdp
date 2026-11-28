@@ -75,3 +75,11 @@ R↔Python está em `develop/parity/events_reticulate.R`. Como os contratos R pe
 harbinger e usam os autoencoders públicos do DP, o gate compara diretamente as duas
 orquestrações sobre o mesmo backend: diferenças máximas de `2.7e-15` (anomalias) e
 `1.5e-14` (Waypoint), com eventos e `tau` idênticos.
+
+## Revalidação isolada — 2026-11-28
+
+Todos os scripts reticulate (`dense`, `denoise`, `conv`, `lstm`, `stacked`, `variational`,
+`adv`, `supervised`, `timeseries` e `events`) foram repetidos com o pacote R instalado em
+biblioteca isolada e a wheel local 0.6.0 em venv CPU. As famílias supervisionada e temporal
+também passaram com warnings Python promovidos a erro. As tolerâncias e os eventos da matriz
+acima permaneceram inalterados.

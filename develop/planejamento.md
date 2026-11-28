@@ -3,15 +3,12 @@
 Documento vivo: contém somente o que falta. O concluído vai para `historico.md`; a
 correspondência R↔Python fica em `mapeamento.md`; o protocolo de validação, em `parity.md`.
 
-## Roadmap incremental
+## Pendente
 
-### 0.7.0 — corte arquitetural e maturidade
-
-- zero `source_python`/`system.file("python", ...)` no R;
-- remover todo `daltoolboxdp/inst/python` após substituição comprovada;
-- exemplos Deep ++ ausentes de daltoolbox/tspredit/harbinger e presentes nos dois DP;
-- matriz de paridade completa, auditoria de crédito e instalação limpa CPU-only;
-- preparar beta, sem publicar até autorização explícita do Eduardo.
+- decidir se o próximo corte mantém `0.6.0` ou recebe versão `0.7.0`, revisar os diffs dos
+  dois repositórios e, somente com autorização explícita, executar commit, push e release;
+- depois da decisão de versão, repetir o checklist de release de `deploy.md` sobre os
+  artefatos definitivos. A validação local atual não autoriza publicação.
 
 ## Regras permanentes
 

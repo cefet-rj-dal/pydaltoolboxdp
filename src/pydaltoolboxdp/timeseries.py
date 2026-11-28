@@ -133,7 +133,7 @@ class _TorchTsMixin:
 
     def _do_fit(self, x, y):
         frame = pd.DataFrame(x)
-        values = frame.to_numpy(dtype=np.float32)
+        values = frame.to_numpy(dtype=np.float32, copy=True)
         if values.ndim != 2 or values.shape[1] == 0:
             raise ValueError("time-series predictors must be a non-empty matrix")
         if self.input_size is None:
@@ -147,7 +147,7 @@ class _TorchTsMixin:
         self.network = self._build_network(values.shape[1]).float().to(self.device_)
         self.model = self.network
         features = self._reshape_features(values)
-        targets = torch.from_numpy(np.asarray(y, dtype=np.float32).reshape(-1, 1))
+        targets = torch.from_numpy(np.array(y, dtype=np.float32, copy=True).reshape(-1, 1))
         optimizer = torch.optim.Adam(self.network.parameters(), lr=self.learning_rate)
         config = TrainingConfig(
             batch_size=self.batch_size,
@@ -203,7 +203,7 @@ class _TorchTsMixin:
     def _do_predict(self, x) -> np.ndarray:
         if self.network is None:
             raise RuntimeError("the forecaster must be fitted before predict")
-        values = pd.DataFrame(x).to_numpy(dtype=np.float32)
+        values = pd.DataFrame(x).to_numpy(dtype=np.float32, copy=True)
         features = self._reshape_features(values)
         loader = self._loader(
             features, torch.zeros((len(features), 1)), shuffle=False
