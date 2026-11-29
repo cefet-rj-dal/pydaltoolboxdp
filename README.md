@@ -47,13 +47,6 @@ Development installation from this checkout:
 python -m pip install -e .
 ```
 
-On Python 3.14, prefer binary dependencies so `pyharbinger` selects the available
-pure-Python `ruptures` wheel instead of attempting a local C compilation:
-
-```bash
-python -m pip install --prefer-binary pydaltoolboxdp
-```
-
 PyTorch is a core dependency because Deep ++ is specifically the deep-learning
 extension layer. GPU use is optional; models run on CPU by default.
 

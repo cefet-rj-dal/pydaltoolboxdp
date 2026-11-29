@@ -27,6 +27,10 @@ Nenhuma publicação ocorre sem autorização explícita do Eduardo.
   maturidade Deep ++; wheel e sdist passaram por `twine check` e foram publicados com
   autorização explícita em 2026-11-28. A wheel pública foi reinstalada sem cache em venv
   CPU e confirmou versão, origem em `site-packages` e importação das novas famílias.
+- `0.6.1` — atualiza a dependência mínima para `pyharbinger>=0.17.0` e remove a nota
+  obsoleta sobre `ruptures` no `README.md`; `ruff`, 57 testes, paridade R↔Python com
+  `harbinger 2.2.767` / `pyharbinger 0.17.0` e `twine check` passaram antes do upload
+  autorizado ao PyPI em 2026-11-29.
 
 Checklist por release:
 

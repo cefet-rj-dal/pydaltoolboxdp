@@ -38,4 +38,4 @@ __all__ = [
     "TsConv1D",
     "TsLstm",
 ]
-__version__ = "0.6.0"
+__version__ = "0.6.1"
