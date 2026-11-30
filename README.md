@@ -1,69 +1,94 @@
-# pydaltoolboxdp: Deep ++ Extensions for `pydaltoolbox`
+# pydaltoolboxdp
 
-`pydaltoolboxdp` is the Python implementation of the DAL ecosystem's **Deep ++**
-layer. It provides deep-learning and advanced models that specialize the contracts
-defined by `pydaltoolbox`, `pytspredit`, and `pyharbinger`.
+[![PyPI version](https://img.shields.io/pypi/v/pydaltoolboxdp.svg)](https://pypi.org/project/pydaltoolboxdp/)
+[![Python versions](https://img.shields.io/pypi/pyversions/pydaltoolboxdp.svg)](https://pypi.org/project/pydaltoolboxdp/)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://github.com/cefet-rj-dal/pydaltoolboxdp/blob/main/LICENSE)
 
-The sibling R package, `daltoolboxdp`, is a thin `reticulate` interface to these
-classes. Python algorithms live here once; they are not duplicated inside the R
-package.
+Python implementation of the DAL ecosystem's **Deep ++** layer — deep-learning and advanced
+models that extend the Experiment Line contracts of
+**[pydaltoolbox](https://github.com/cefet-rj-dal/pydaltoolbox)**,
+**[pytspredit](https://github.com/cefet-rj-dal/pytspredit)**, and
+**[pyharbinger](https://github.com/cefet-rj-dal/pyharbinger)**.
 
-The implemented vertical slices contain all seven encoder and encoder-decoder
-autoencoder families, tabular classification and regression, time-series
-forecasting, and deep event detection:
-
-- `AutoencE`: transforms observations into their latent representation;
-- `AutoencEd`: reconstructs observations after encoding.
-- `AutoencDenoiseE`: learns robust latent representations from corrupted inputs;
-- `AutoencDenoiseEd`: reconstructs clean observations after denoising training.
-- `AutoencConvE`: learns compact representations of local patterns with Conv1D layers;
-- `AutoencConvEd`: reconstructs windows with a convolutional encoder-decoder.
-- `AutoencLstmE`: learns recurrent representations of temporal windows;
-- `AutoencLstmEd`: reconstructs windows with a recurrent encoder-decoder.
-- `AutoencStackedE`: learns hierarchical representations through greedy stages;
-- `AutoencStackedEd`: reconstructs observations through the reversed decoder stack.
-- `AutoencVariationalE/Ed`: learns a probabilistic latent space and reconstruction;
-- `AutoencAdvE/Ed`: matches latent codes to a prior through adversarial training.
-- `SkclaGb`: gradient-boosted decision-tree classification;
-- `TorchClaMlp`: configurable PyTorch MLP classification;
-- `TorchRegMlp`: configurable PyTorch MLP regression.
-- `TorchTsMlp`: sliding-window time-series forecasting with a dense PyTorch MLP;
-- `TsConv1D`: sliding-window forecasting with one-dimensional convolutions;
-- `TsLstm`: sliding-window forecasting with recurrent LSTM layers.
-- `HanAutoencoder`: reconstruction-based anomaly detection with any Deep ++ autoencoder;
-- `HcpWaypoint`: adaptive autoencoder/CUSUM change-point detection.
+The sibling R package, [daltoolboxdp](https://github.com/cefet-rj-dal/daltoolboxdp), is a
+thin `reticulate` interface over these classes — the Python implementations live here once
+and are shared across both ecosystems.
 
 ## Installation
 
-Install the published package from PyPI:
-
 ```bash
-python -m pip install pydaltoolboxdp
+pip install pydaltoolboxdp
 ```
 
-Development installation from this checkout:
+PyTorch is a core dependency. Models run on CPU by default, with optional GPU (CUDA)
+acceleration when available.
 
-```bash
-python -m pip install -e .
+## Quickstart
+
+```python
+import pydaltoolbox as dal
+from pydaltoolboxdp import AutoencEd
+
+iris = dal.datasets.iris()
+x = iris.drop(columns="Species")
+
+model = AutoencEd(input_size=4, encoding_size=2, epochs=20, random_state=42).fit(x)
+reconstructed = model.transform(x)
+print(reconstructed.head())
 ```
 
-PyTorch is a core dependency because Deep ++ is specifically the deep-learning
-extension layer. GPU use is optional; models run on CPU by default.
+## What's included
 
-## Compatibility
+Every class specializes the Experiment Line contracts from `pydaltoolbox`, `pytspredit`, or
+`pyharbinger`, so training, transformation, forecasting, event detection, and evaluation
+follow the same unified interface.
 
-| `pydaltoolboxdp` | `daltoolboxdp` | Implemented families |
-|---|---|---|
-| 0.1.x | 1.3.767 or newer | dense, denoising, and Conv1D autoencoders |
-| 0.2.x | development checkout | adds LSTM autoencoders |
-| 0.3.x | development checkout | completes all 14 autoencoder classes |
-| 0.4.x | development checkout | adds tabular classification and regression |
-| 0.5.x | 1.3.767 from GitHub `main` | adds one-step and multi-step time-series forecasting |
-| 0.6.x | development checkout | adds deep anomaly and Waypoint change-point detection |
+| Group | Classes |
+|---|---|
+| **Dense & Denoising Autoencoders** | `AutoencE`, `AutoencEd`, `AutoencDenoiseE`, `AutoencDenoiseEd` |
+| **Convolutional & Recurrent Autoencoders** | `AutoencConvE`, `AutoencConvEd`, `AutoencLstmE`, `AutoencLstmEd` |
+| **Stacked, Variational & Adversarial Autoencoders** | `AutoencStackedE`, `AutoencStackedEd`, `AutoencVariationalE`, `AutoencVariationalEd`, `AutoencAdvE`, `AutoencAdvEd` |
+| **Tabular Classification & Regression** | `SkclaGb`, `TorchClaMlp`, `TorchRegMlp` |
+| **Deep Time Series Forecasting** | `TorchTsMlp`, `TsConv1D`, `TsLstm` |
+| **Deep Event Detection** | `HanAutoencoder` (reconstruction-based anomaly detection), `HcpWaypoint` (adaptive autoencoder/CUSUM change-point detection) |
 
-## Examples
+## Guided Tutorial Track
 
-Executable notebook sources are indexed in [`notebooks/README.md`](notebooks/README.md).
-Their rendered outputs, figures, and captured results are indexed in
-[`examples/README.md`](examples/README.md). The matching R examples live in the sibling
-`daltoolboxdp` package and exercise these same implementations through `reticulate`.
+If you are new to `pydaltoolboxdp`, start with the
+[GitHub examples index](https://github.com/cefet-rj-dal/pydaltoolboxdp/blob/main/examples/README.md)
+and follow the environment and autoencoder entry points:
+
+- [GPU and environment](https://github.com/cefet-rj-dal/pydaltoolboxdp/blob/main/examples/gpu/README.md) — CPU defaults, optional CUDA acceleration, and the R/Python `reticulate` boundary.
+- [Autoencoders](https://github.com/cefet-rj-dal/pydaltoolboxdp/blob/main/examples/autoencoder/README.md) — progressive walkthrough of all seven encoder and encoder-decoder families plus early stopping.
+
+## Thematic Example Collections
+
+Jump directly to any thematic example collection on GitHub:
+
+- [GPU and environment](https://github.com/cefet-rj-dal/pydaltoolboxdp/blob/main/examples/gpu/README.md) — CPU defaults, optional CUDA, and environment setup.
+- [Autoencoders](https://github.com/cefet-rj-dal/pydaltoolboxdp/blob/main/examples/autoencoder/README.md) — dense, denoising, Conv1D, LSTM, stacked, variational, and adversarial autoencoders with validation and stopping rules.
+- [Classification](https://github.com/cefet-rj-dal/pydaltoolboxdp/blob/main/examples/classification/README.md) — gradient boosting (`SkclaGb`) and configurable PyTorch MLP classification (`TorchClaMlp`).
+- [Regression](https://github.com/cefet-rj-dal/pydaltoolboxdp/blob/main/examples/regression/README.md) — PyTorch MLP regression (`TorchRegMlp`) and validation strategies.
+- [Time series](https://github.com/cefet-rj-dal/pydaltoolboxdp/blob/main/examples/timeseries/README.md) — temporal representation learning and univariate deep forecasting (`TorchTsMlp`, `TsConv1D`, `TsLstm`).
+- [Multivariate time series](https://github.com/cefet-rj-dal/pydaltoolboxdp/blob/main/examples/multivariate/README.md) — multivariate sliding-window forecasting with MLP, Conv1D, and LSTM architectures.
+- [Event detection](https://github.com/cefet-rj-dal/pydaltoolboxdp/blob/main/examples/events/README.md) — deep anomaly detection (`HanAutoencoder`) and adaptive change-point detection (`HcpWaypoint`).
+
+## Main Capabilities
+
+- **Unified Deep ++ abstractions** extending `pydaltoolbox`, `pytspredit`, and `pyharbinger` under the Experiment Line contract (`fit` → `transform` / `predict` / `detect` → `evaluate`).
+- **Seven autoencoder families** (14 encoder and encoder-decoder classes) covering dense, denoising, Conv1D, LSTM, stacked, variational, and adversarial architectures with configurable validation and early-stopping strategies.
+- **Deep tabular learning** with PyTorch MLP classifiers/regressors (`TorchClaMlp`, `TorchRegMlp`) and gradient-boosted classification (`SkclaGb`).
+- **Deep time-series forecasting** supporting one-step, multi-step, univariate, and multivariate sliding-window workflows (`TorchTsMlp`, `TsConv1D`, `TsLstm`).
+- **Deep event detection** combining reconstruction-error anomaly detection (`HanAutoencoder`) and adaptive autoencoder/CUSUM change-point detection (`HcpWaypoint`).
+
+## Related DAL projects
+
+- [pydaltoolbox](https://github.com/cefet-rj-dal/pydaltoolbox) — foundation (Python)
+- [pytspredit](https://github.com/cefet-rj-dal/pytspredit) — time series prediction (Python)
+- [pyharbinger](https://github.com/cefet-rj-dal/pyharbinger) — time series event detection (Python)
+- [daltoolbox](https://github.com/cefet-rj-dal/daltoolbox) / [daltoolboxdp](https://github.com/cefet-rj-dal/daltoolboxdp) / [tspredit](https://github.com/cefet-rj-dal/tspredit) / [harbinger](https://github.com/cefet-rj-dal/harbinger) — R siblings
+- [Data Analytics Lab](https://eic.cefet-rj.br/~dal/)
+
+## License
+
+MIT
