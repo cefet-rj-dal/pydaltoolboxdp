@@ -20,8 +20,7 @@ authors = [
   { name = "Janio Lima" },
   { name = "Joao Kongevold" },
   { name = "Lucas Tavares" },
-  { name = "Eduardo Bezerra" },
-  { name = "CEFET/RJ" },
+  { name = "Eduardo Bezerra" }
 ]
 keywords = [
   "deep learning",
