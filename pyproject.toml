@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "pydaltoolboxdp"
-version = "1.0.717"
+version = "1.0.727"
 description = "Deep ++ extensions for pydaltoolbox, pytspredit, and pyharbinger"
 readme = "README.md"
 requires-python = ">=3.10"
@@ -13,14 +13,14 @@ maintainers = [
   { name = "Eduardo Ogasawara", email = "eogasawara@ieee.org" },
 ]
 authors = [
-  { name = "Eduardo Ogasawara", email = "eogasawara@ieee.org" },
-  { name = "Diego Carvalho", email = "d.carvalho@ieee.org" },
-  { name = "Diego Salles", email = "diego.salles@eic.cefet-rj.br" },
-  { name = "Erich Carvalho", email = "erich.carvalho@eic.cefet-rj.br" },
-  { name = "Janio Lima", email = "janio.lima@eic.cefet-rj.br" },
-  { name = "Joao Kongevold", email = "joao.kongevold@eic.cefet-rj.br" },
-  { name = "Lucas Tavares", email = "lucas.tavares@eic.cefet-rj.br" },
-  { name = "Eduardo Bezerra", email = "ebezerra@cefet-rj.br" },
+  { name = "Eduardo Ogasawara" },
+  { name = "Diego Carvalho" },
+  { name = "Diego Salles" },
+  { name = "Erich Carvalho" },
+  { name = "Janio Lima" },
+  { name = "Joao Kongevold" },
+  { name = "Lucas Tavares" },
+  { name = "Eduardo Bezerra" },
   { name = "CEFET/RJ" },
 ]
 keywords = [
