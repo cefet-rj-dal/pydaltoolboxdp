@@ -1,22 +1,49 @@
 # Próxima retomada — pydaltoolboxdp / daltoolboxdp
 
-O marco Deep ++ 0.6.0 foi publicado no PyPI e enviado ao GitHub em 2026-11-28, e os
-repositórios irmãos `daltoolboxdp` (`9a777a0`) e `harbinger` (`f850d98a`) já foram
-integrados em `origin`.
 Leia `develop/{planejamento,historico,mapeamento,parity,deploy}.md` antes de agir.
 
-## Falta decidir
+## Estado base validado
 
-1. executar o marco `1.0.0` (consolidação estável, CI CPU-only, sem novas funcionalidades),
-   conforme detalhado em `develop/planejamento.md`;
-2. após a `1.0.0`, iniciar o roadmap de expansão Deep ++ (1 método novo por release:
-   `1.1.0` `TsGru`, `1.2.0` `TsTcn`, `1.3.0` `TsNbeats`, `1.4.0` `TsPatchTst`,
-   `1.5.0` `TorchTabResnet`, `1.6.0` `TorchTabFtTransformer`, `1.7.0` `HanTranAd`), com
-   referências e citações já registradas em `develop/planejamento.md`;
-3. manter commit, push e publicação condicionados a autorização explícita.
+- `pydaltoolboxdp` está na versão `1.0.707` (`Development Status :: 5 - Production/Stable`,
+  commit `5e455c5` em `origin/main`), com as 22 classes Deep ++ consolidadas e validadas
+  (57 testes + `ruff` verdes, 36 notebooks Python e 54 fontes R renderizados sem erro,
+  gates `reticulate` exatos a `1e-7`, `R CMD check --no-manual` OK).
+- Os repositórios irmãos `daltoolboxdp` (`9a777a0`) e `harbinger` (`f850d98a`) já estão
+  integrados em `origin`.
+- Pendência menor opcional do marco `1.0.0`: criar workflow de CI CPU-only em
+  `.github/workflows/` (`ruff`, `pytest`, `build`, `twine check`, smoke test da wheel em
+  Python 3.10–3.13).
 
-Estado validado: 57 testes e `ruff` verdes; 36 notebooks Python e 54 fontes R renderizados
-sem erro; links renderizados válidos; wheel 0.6.0 testada em venv CPU; todos os gates
-reticulate exatos a `1e-7`; pacote R com `R CMD check --no-manual` em status OK. O commit
-Python `bfc27d2` está em `origin/main`; wheel e sdist 0.6.0 estão no PyPI e a wheel pública
-foi reinstalada sem cache com sucesso.
+## Objetivo da sessão (1 modelo por dia / 1 release menor por modelo)
+
+Implemente **apenas o próximo modelo pendente** da fila abaixo (a menos que eu indique outro)
+seguindo todas as regras permanentes e referências registradas em `develop/planejamento.md`:
+
+- [ ] `1.1.0` — `TsGru` / `ts_gru` (Séries temporais, base `TsRegSW`)
+- [ ] `1.2.0` — `TsTcn` / `ts_tcn` (Séries temporais, base `TsRegSW`)
+- [ ] `1.3.0` — `TsNbeats` / `ts_nbeats` (Séries temporais, base `TsRegSW`)
+- [ ] `1.4.0` — `TsPatchTst` / `ts_patchtst` (Séries temporais, base `TsRegSW`)
+- [ ] `1.5.0` — `TorchTabResnet` / `torch_tab_resnet` (Tabular, bases `Classification` / `Regression`)
+- [ ] `1.6.0` — `TorchTabFtTransformer` / `torch_tab_fttransformer` (Tabular, bases `Classification` / `Regression`)
+- [ ] `1.7.0` — `HanTranAd` / `han_tranad` (Detecção de eventos, base `Harbinger`)
+
+## Roteiro obrigatório para o modelo da sessão
+
+1. **Implementação Python (`pydaltoolboxdp`):**
+   - implementar a classe sobre o contrato-base correspondente (`TsRegSW`, `Classification`/`Regression` ou `Harbinger`), com PyTorch em CPU por padrão, `seed` opcional, validação/early stopping e históricos consistentes com as classes irmãs;
+   - incluir docstring completa com teoria, `References:` (copiadas de `develop/planejamento.md`) e `Porting:`;
+   - exportar no pacote e atualizar a versão-alvo da release em `pyproject.toml` e `src/pydaltoolboxdp/__init__.py` somente quando for preparar o empacotamento.
+2. **Testes e qualidade (`pydaltoolboxdp`):**
+   - adicionar testes de contrato, reprodutibilidade (`seed`), casos de erro e invariantes científicos em CPU;
+   - validar `ruff check .` e `pytest` verdes sem warnings inesperados.
+3. **Exemplos Python:**
+   - criar, executar e renderizar os notebooks de exemplo alinhados ao padrão da família (ex.: univariado e multivariado para séries temporais).
+4. **Adaptador R e paridade (`daltoolboxdp`):**
+   - implementar o adaptador S3 fino via `reticulate`, documentação `.Rd`, exemplos R correspondentes e gate `reticulate` em `daltoolboxdp/develop/parity/` comprovando paridade exata a `1e-7` (mesma entrada/split/seed);
+   - validar o pacote R com `R CMD check --no-manual` em biblioteca isolada.
+5. **Empacotamento local:**
+   - gerar sdist/wheel (`python -m build`), validar com `twine check dist/*` e rodar smoke test da wheel em venv CPU limpo.
+6. **Memória ativa:**
+   - atualizar `develop/{planejamento,historico,mapeamento,parity,deploy}.md` e marcar o item concluído neste `develop/nextprompt.md`, deixando o próximo modelo pronto para a sessão seguinte.
+7. **Autorização obrigatória:**
+   - **não fazer** `git commit`, `git push`, release no GitHub nem upload ao PyPI sem minha autorização explícita; ao concluir as validações locais, apresentar o resumo completo e aguardar confirmação.
