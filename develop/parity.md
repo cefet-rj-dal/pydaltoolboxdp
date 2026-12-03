@@ -1,5 +1,11 @@
 # Paridade Deep ++ — metodologia e matriz
 
+*Perfil D — **delegação (reticulate)**: o R `daltoolboxdp` delega para `pydaltoolboxdp` sobre o
+mesmo motor `torch`, então a barra é **bit-a-bit (`0.0`) / exato `1e-7`**, mais rígida que o
+perfil de reimplementação. Deriva do backbone `../../pydaltoolbox/develop/parity.md`; padrão de
+uniformização dos cinco ports: `../../pydaltoolbox/develop/parity-uniformizacao.md`. Artefatos em
+`develop/parity/` — ver seu `README.md`.*
+
 ## Protocolo
 
 Cada família passa por três gates:
