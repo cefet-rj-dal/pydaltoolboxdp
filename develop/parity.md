@@ -57,6 +57,7 @@ reduções podem variar. Toda tolerância deve vir acompanhada de evidência.
 | `ts_conv1d` → `TsConv1D` | exato (`1e-7`) | exato (`1e-7`) | loss, one-step, multi-step e seed | `test_timeseries.py`, `test_quality_timeseries.py` |
 | `ts_gru` → `TsGru` | n/a (nativa) | exato (`1e-7`) | loss, one-step, multi-step, incremental e seed | `test_timeseries.py`, `test_incremental.py` |
 | `ts_lstm` → `TsLstm` | bit a bit (`0.0`) | exato (`1e-7`) | loss, one-step, multi-step e seed | `test_timeseries.py`, `test_quality_timeseries.py` |
+| `ts_tcn` → `TsTcn` | n/a (nativa) | exato (`1e-7`) | loss, causalidade, one-step, multi-step, incremental e seed | `test_timeseries.py`, `test_incremental.py` |
 | `han_autoencoder` → `HanAutoencoder` | exato (`1e-7`) | n/a | resíduos, limiar, eventos e seed | `test_events.py`, `test_quality_events.py` |
 | `hcp_waypoint` → `HcpWaypoint` | exato (`1e-7`) | n/a | resíduos, tau, drift e seed | `test_events.py`, `test_quality_events.py` |
 

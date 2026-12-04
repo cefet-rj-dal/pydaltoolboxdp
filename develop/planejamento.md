@@ -21,13 +21,6 @@ Boeing (`1.1.707`, `1.2.707`, ...), nasce em `pydaltoolboxdp` com adaptador fino
 incremental (`incremental=True` quando aplicável), exemplos alinhados R↔Python, gate
 `reticulate` a `1e-7` e `References:` completas na docstring da classe.
 
-### `1.2.707` — `TsTcn` / `ts_tcn` (Séries temporais, base `TsRegSW`)
-- **Escopo:** Temporal Convolutional Network com convoluções causais dilatadas e conexões
-  residuais para janelas longas.
-- **Referências:**
-  - Bai, S., Kolter, J. Z., & Koltun, V. (2018). *An Empirical Evaluation of Generic
-    Convolutional and Recurrent Networks for Sequence Modeling*. arXiv:1803.01271.
-
 ### `1.3.707` — `TsNbeats` / `ts_nbeats` (Séries temporais, base `TsRegSW`)
 - **Escopo:** arquitetura N-BEATS com blocos de backcast/forecast residuais (pilha genérica e
   interpretável de tendência/sazonalidade).

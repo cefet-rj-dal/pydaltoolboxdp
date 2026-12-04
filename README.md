@@ -49,7 +49,7 @@ follow the same unified interface.
 | **Convolutional & Recurrent Autoencoders** | `AutoencConvE`, `AutoencConvEd`, `AutoencLstmE`, `AutoencLstmEd` |
 | **Stacked, Variational & Adversarial Autoencoders** | `AutoencStackedE`, `AutoencStackedEd`, `AutoencVariationalE`, `AutoencVariationalEd`, `AutoencAdvE`, `AutoencAdvEd` |
 | **Tabular Classification & Regression** | `SkclaGb`, `TorchClaMlp`, `TorchRegMlp` |
-| **Deep Time Series Forecasting** | `TorchTsMlp`, `TsConv1D`, `TsGru`, `TsLstm` |
+| **Deep Time Series Forecasting** | `TorchTsMlp`, `TsConv1D`, `TsGru`, `TsLstm`, `TsTcn` |
 | **Deep Event Detection** | `HanAutoencoder` (reconstruction-based anomaly detection), `HcpWaypoint` (adaptive autoencoder/CUSUM change-point detection) |
 
 ## Guided Tutorial Track
@@ -69,8 +69,8 @@ Jump directly to any thematic example collection on GitHub:
 - [Autoencoders](https://github.com/cefet-rj-dal/pydaltoolboxdp/blob/main/examples/autoencoder/README.md) — dense, denoising, Conv1D, LSTM, stacked, variational, and adversarial autoencoders with validation and stopping rules.
 - [Classification](https://github.com/cefet-rj-dal/pydaltoolboxdp/blob/main/examples/classification/README.md) — gradient boosting (`SkclaGb`) and configurable PyTorch MLP classification (`TorchClaMlp`).
 - [Regression](https://github.com/cefet-rj-dal/pydaltoolboxdp/blob/main/examples/regression/README.md) — PyTorch MLP regression (`TorchRegMlp`) and validation strategies.
-- [Time series](https://github.com/cefet-rj-dal/pydaltoolboxdp/blob/main/examples/timeseries/README.md) — temporal representation learning and univariate deep forecasting (`TorchTsMlp`, `TsConv1D`, `TsGru`, `TsLstm`).
-- [Multivariate time series](https://github.com/cefet-rj-dal/pydaltoolboxdp/blob/main/examples/multivariate/README.md) — multivariate sliding-window forecasting with MLP, Conv1D, GRU, and LSTM architectures.
+- [Time series](https://github.com/cefet-rj-dal/pydaltoolboxdp/blob/main/examples/timeseries/README.md) — temporal representation learning and univariate deep forecasting (`TorchTsMlp`, `TsConv1D`, `TsGru`, `TsLstm`, `TsTcn`).
+- [Multivariate time series](https://github.com/cefet-rj-dal/pydaltoolboxdp/blob/main/examples/multivariate/README.md) — multivariate sliding-window forecasting with MLP, Conv1D, GRU, LSTM, and TCN architectures.
 - [Event detection](https://github.com/cefet-rj-dal/pydaltoolboxdp/blob/main/examples/events/README.md) — deep anomaly detection (`HanAutoencoder`) and adaptive change-point detection (`HcpWaypoint`).
 
 ## Main Capabilities
@@ -78,7 +78,7 @@ Jump directly to any thematic example collection on GitHub:
 - **Unified Deep ++ abstractions** extending `pydaltoolbox`, `pytspredit`, and `pyharbinger` under the Experiment Line contract (`fit` → `transform` / `predict` / `detect` → `evaluate`).
 - **Seven autoencoder families** (14 encoder and encoder-decoder classes) covering dense, denoising, Conv1D, LSTM, stacked, variational, and adversarial architectures with configurable validation and early-stopping strategies.
 - **Deep tabular learning** with PyTorch MLP classifiers/regressors (`TorchClaMlp`, `TorchRegMlp`) and gradient-boosted classification (`SkclaGb`).
-- **Deep time-series forecasting** supporting one-step, multi-step, univariate, and multivariate sliding-window workflows (`TorchTsMlp`, `TsConv1D`, `TsGru`, `TsLstm`).
+- **Deep time-series forecasting** supporting one-step, multi-step, univariate, and multivariate sliding-window workflows (`TorchTsMlp`, `TsConv1D`, `TsGru`, `TsLstm`, `TsTcn`).
 - **Deep event detection** combining reconstruction-error anomaly detection (`HanAutoencoder`) and adaptive autoencoder/CUSUM change-point detection (`HcpWaypoint`).
 
 ## Related DAL projects

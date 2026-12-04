@@ -30,6 +30,7 @@ from pydaltoolboxdp import (
     TsConv1D,
     TsGru,
     TsLstm,
+    TsTcn,
 )
 
 
@@ -296,6 +297,7 @@ def test_skcla_gb_incremental_and_reset():
         (TsConv1D, {"conv_channels": 4, "dense_hidden_sizes": 4}),
         (TsGru, {"hidden_size": 4}),
         (TsLstm, {"hidden_size": 4}),
+        (TsTcn, {"num_channels": [4, 4], "kernel_size": 2}),
     ],
 )
 def test_timeseries_incremental_and_reset(cls, extra):

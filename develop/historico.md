@@ -250,3 +250,26 @@
 - `python -m build` gerou `pydaltoolboxdp-1.1.707` (sdist e wheel), `twine check` passou e o
   smoke test em venv CPU isolado confirmou versão `1.1.707` e previsões multi-step finitas.
   Publicada no PyPI e integrada ao `main` de ambos os repositórios com autorização explícita.
+
+## TCN para séries temporais (`TsTcn` / `ts_tcn`) — 1.2.707 (2026-12-04)
+
+- Implementada a classe `TsTcn` (com `_Chomp1d`, `_TemporalBlock` e `_TcnNetwork`, convoluções
+  causais dilatadas 1D com dilatações exponenciais `2**i` e conexões residuais) sobre
+  `(_TorchTsMixin, TsRegSW)` em `src/pydaltoolboxdp/timeseries.py` e exportada em
+  `src/pydaltoolboxdp/__init__.py`, com CPU por padrão, `random_state`, validação/early
+  stopping, aprendizado incremental (`incremental=True` por padrão e override em `fit()`) e
+  docstring completa com teoria, `References:` (Bai, Kolter, & Koltun 2018; Paszke et al. 2019)
+  e `Porting:`.
+- Adicionados testes de contrato (`TsRegSW` one-step e multi-step), reprodutibilidade (`seed`),
+  validação de hiperparâmetros/reshape, invariante científico de causalidade estrita (perturbar
+  passos futuros não altera saídas causais anteriores) e aprendizado incremental em
+  `tests/test_timeseries.py` e `tests/test_incremental.py`; `ruff check .` e 89 testes em
+  `pytest` passaram.
+- Criados e renderizados os exemplos Python `notebooks/timeseries/10-ts-tcn.md` e
+  `notebooks/multivariate/05-ts-tcn-mv.md` (e respectivos `README.md`) sob `examples/`.
+- Implementado o adaptador S3 fino `ts_tcn` em `daltoolboxdp` (`1.5.707`, requerendo
+  `pydaltoolboxdp>=1.2.707`), com `man/ts_tcn.Rd`, `NAMESPACE`, testes incrementais em
+  `tests/testthat/test-incremental.R`, exemplos R univariado e multivariado e gate
+  `daltoolboxdp/develop/parity/timeseries_reticulate.R` exato a `1e-7`.
+- `python -m build`, `twine check` e smoke test da wheel `1.2.707` em venv CPU limpo validados;
+  publicada no PyPI e integrada ao `main` de ambos os repositórios com autorização explícita.

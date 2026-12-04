@@ -1,9 +1,10 @@
 import numpy as np
 import pandas as pd
 import pytest
+import torch
 from pytspredit import TsRegSW
 
-from pydaltoolboxdp import TorchTsMlp, TsConv1D, TsGru, TsLstm
+from pydaltoolboxdp import TorchTsMlp, TsConv1D, TsGru, TsLstm, TsTcn
 
 
 @pytest.fixture
@@ -36,6 +37,10 @@ def lagged_data():
             input_size=4, hidden_size=3, sequence_length=4,
             epochs=2, batch_size=2, random_state=131,
         ),
+        lambda: TsTcn(
+            input_size=4, num_channels=[4, 4], kernel_size=2,
+            epochs=2, batch_size=2, random_state=139,
+        ),
     ],
 )
 def test_forecasters_implement_tsregsw_one_and_multi_step(factory, lagged_data):
@@ -67,6 +72,10 @@ def test_forecasters_implement_tsregsw_one_and_multi_step(factory, lagged_data):
         lambda: TsGru(
             input_size=4, hidden_size=3, sequence_length=4,
             epochs=2, batch_size=2, random_state=137,
+        ),
+        lambda: TsTcn(
+            input_size=4, num_channels=[4, 4], kernel_size=2,
+            epochs=2, batch_size=2, random_state=149,
         ),
     ],
 )
@@ -150,3 +159,58 @@ def test_gru_is_lighter_than_lstm_and_learns_smooth_series():
     lstm_params = sum(p.numel() for p in lstm.network.parameters())
     assert gru_params < lstm_params
     assert gru.train_loss_[-1] < gru.train_loss_[0]
+
+
+def test_tcn_validates_hyperparameters_and_reshape(lagged_data):
+    x, y = lagged_data
+    with pytest.raises(ValueError, match="in_channels"):
+        TsTcn(input_size=4, in_channels=0)
+    with pytest.raises(ValueError, match="kernel_size"):
+        TsTcn(input_size=4, kernel_size=0)
+    with pytest.raises(ValueError, match="dropout"):
+        TsTcn(input_size=4, dropout=1.0)
+    with pytest.raises(ValueError, match="positive"):
+        TsTcn(input_size=4, num_channels=[4, 0])
+    with pytest.raises(ValueError, match="in_channels"):
+        TsTcn(input_size=4, in_channels=3, epochs=1).fit(x, y)
+
+
+def test_tcn_is_strictly_causal_and_learns_smooth_series():
+    t = np.linspace(0.0, 2.0 * np.pi, 36, dtype=np.float32)
+    series = np.sin(t)
+    x = pd.DataFrame(
+        [series[i : i + 6] for i in range(30)],
+        columns=["t6", "t5", "t4", "t3", "t2", "t1"],
+    )
+    y = series[6:]
+
+    model = TsTcn(
+        input_size=6,
+        num_channels=[6, 6],
+        kernel_size=2,
+        dropout=0.0,
+        dense_hidden_sizes=[4],
+        epochs=15,
+        batch_size=8,
+        learning_rate=0.02,
+        validation_strategy="static",
+        stopping_rule="patience",
+        patience=5,
+        random_state=157,
+    ).fit(x, y)
+
+    assert len(model.train_loss_hist) == model.epochs_done
+    assert len(model.val_loss_hist) == model.epochs_done
+    assert model.train_loss_[-1] < model.train_loss_[0]
+
+    # Causality invariant: perturbing future steps must not alter earlier TCN outputs
+    model.network.eval()
+    seq = torch.randn(1, 1, 6)
+    perturbed = seq.clone()
+    perturbed[:, :, 3:] += 10.0
+    with torch.no_grad():
+        out_base = model.network.tcn(seq)
+        out_pert = model.network.tcn(perturbed)
+    np.testing.assert_allclose(
+        out_base[:, :, :3].numpy(), out_pert[:, :, :3].numpy(), atol=1e-7
+    )

@@ -18,7 +18,7 @@ from ._training import (
 )
 from .supervised import _MlpNetwork
 
-__all__ = ["TorchTsMlp", "TsConv1D", "TsGru", "TsLstm"]
+__all__ = ["TorchTsMlp", "TsConv1D", "TsGru", "TsLstm", "TsTcn"]
 
 
 class _TorchTsMixin:
@@ -641,3 +641,173 @@ class TsGru(_TorchTsMixin, TsRegSW):
     def _reshape_features(self, values: np.ndarray) -> torch.Tensor:
         length, feature_size = self._shape(values.shape[1])
         return torch.from_numpy(values).reshape(len(values), length, feature_size)
+
+
+class _Chomp1d(nn.Module):
+    """Remove trailing causal padding so output length matches input length."""
+
+    def __init__(self, chomp_size: int) -> None:
+        super().__init__()
+        self.chomp_size = int(chomp_size)
+
+    def forward(self, values: torch.Tensor) -> torch.Tensor:
+        if self.chomp_size == 0:
+            return values
+        return values[:, :, : -self.chomp_size].contiguous()
+
+
+class _TemporalBlock(nn.Module):
+    def __init__(
+        self,
+        in_channels: int,
+        out_channels: int,
+        kernel_size: int,
+        dilation: int,
+        dropout: float,
+        activation_name: str,
+        negative_slope: float,
+    ) -> None:
+        super().__init__()
+        padding = (int(kernel_size) - 1) * int(dilation)
+        self.net = nn.Sequential(
+            nn.Conv1d(in_channels, out_channels, kernel_size, padding=padding, dilation=dilation),
+            _Chomp1d(padding),
+            activation(activation_name, negative_slope),
+            nn.Dropout(dropout),
+            nn.Conv1d(out_channels, out_channels, kernel_size, padding=padding, dilation=dilation),
+            _Chomp1d(padding),
+            activation(activation_name, negative_slope),
+            nn.Dropout(dropout),
+        )
+        self.downsample = (
+            nn.Conv1d(in_channels, out_channels, kernel_size=1)
+            if in_channels != out_channels
+            else nn.Identity()
+        )
+        self.out_activation = activation(activation_name, negative_slope)
+
+    def forward(self, values: torch.Tensor) -> torch.Tensor:
+        return self.out_activation(self.net(values) + self.downsample(values))
+
+
+class _TcnNetwork(nn.Module):
+    def __init__(
+        self,
+        in_channels: int,
+        num_channels: list[int],
+        kernel_size: int,
+        dropout: float,
+        dense_hidden_sizes: list[int],
+        activation_name: str,
+        negative_slope: float,
+    ) -> None:
+        super().__init__()
+        blocks = []
+        previous = int(in_channels)
+        for level, channels in enumerate(num_channels):
+            blocks.append(
+                _TemporalBlock(
+                    previous,
+                    int(channels),
+                    kernel_size=int(kernel_size),
+                    dilation=2**level,
+                    dropout=float(dropout),
+                    activation_name=activation_name,
+                    negative_slope=negative_slope,
+                )
+            )
+            previous = int(channels)
+        self.tcn = nn.Sequential(*blocks)
+        head = []
+        for size in dense_hidden_sizes:
+            head.extend([nn.Linear(previous, size), activation(activation_name, negative_slope)])
+            previous = size
+        head.append(nn.Linear(previous, 1))
+        self.fc = nn.Sequential(*head)
+
+    def forward(self, values: torch.Tensor) -> torch.Tensor:
+        features = self.tcn(values)
+        return self.fc(features[:, :, -1])
+
+
+class TsTcn(_TorchTsMixin, TsRegSW):
+    """Temporal Convolutional Network (TCN) sliding-window forecaster.
+
+    Stacks causal dilated 1D residual blocks with exponentially increasing
+    dilation factors (``1, 2, 4, ...``) so the receptive field expands over
+    long lag windows without future leakage. Supports univariate and
+    multivariate orchestration (via ``TsRegSW`` / ``TsRegswMv``), one-step and
+    recursive multi-step forecasting, validation/early stopping, and
+    incremental learning (``incremental=True`` by default).
+
+    References:
+        Bai, S., Kolter, J. Z., & Koltun, V. (2018). An Empirical Evaluation of
+        Generic Convolutional and Recurrent Networks for Sequence Modeling.
+        arXiv:1803.01271.
+        Paszke, A., et al. (2019). PyTorch. NeurIPS 32.
+
+    Porting:
+        Native Deep ++ Python implementation paired with the thin ``reticulate``
+        adapter ``ts_tcn`` in ``daltoolboxdp``. Fidelity: exact parity to
+        ``1e-7`` between Python and R; one-step/multi-step orchestration comes
+        from ``TsRegSW``.
+    """
+
+    def __init__(
+        self, preprocess=None, input_size: int | None = None, input_map=None,
+        in_channels: int = 1, sequence_length: int | None = None,
+        num_channels=(16, 16), kernel_size: int = 2, dropout: float = 0.0,
+        dense_hidden_sizes=(), activation: str = "relu", epochs: int = 100,
+        learning_rate: float = 0.001, lr: float | None = None,
+        validation_strategy: str = "static", stopping_rule: str = "none",
+        negative_slope: float = 0.01, val_ratio: float = 0.33,
+        batch_size: int = 1, patience: int = 3, min_delta: float = 0.0,
+        sma_window: int = 30, ema_alpha: float = 0.2, test_window: int = 30,
+        p_value: float = 0.05, reshuffle_freq: int = 1,
+        random_state: int | None = None, device: str | None = None,
+        incremental: bool = True,
+    ) -> None:
+        TsRegSW.__init__(self, preprocess, input_size, input_map)
+        if int(in_channels) <= 0:
+            raise ValueError("in_channels must be positive")
+        if int(kernel_size) <= 0:
+            raise ValueError("kernel_size must be positive")
+        if not 0.0 <= float(dropout) < 1.0:
+            raise ValueError("dropout must be in [0, 1)")
+        channels = int_list(num_channels, default=[16, 16])
+        self.in_channels = int(in_channels)
+        self.sequence_length = None if sequence_length is None else int(sequence_length)
+        self.num_channels = channels
+        self.kernel_size = int(kernel_size)
+        self.dropout = float(dropout)
+        self.dense_hidden_sizes = int_list(dense_hidden_sizes, allow_empty=True)
+        self.activation = str(activation)
+        self.negative_slope = float(negative_slope)
+        self._initialize_training(
+            epochs=epochs, learning_rate=learning_rate, lr=lr,
+            validation_strategy=validation_strategy, stopping_rule=stopping_rule,
+            val_ratio=val_ratio, batch_size=batch_size, patience=patience,
+            min_delta=min_delta, sma_window=sma_window, ema_alpha=ema_alpha,
+            test_window=test_window, p_value=p_value, reshuffle_freq=reshuffle_freq,
+            random_state=random_state, device=device, incremental=incremental,
+        )
+
+    def _shape(self, input_size: int) -> tuple[int, int]:
+        if input_size % self.in_channels != 0:
+            raise ValueError("input_size must be divisible by in_channels")
+        inferred = input_size // self.in_channels
+        length = inferred if self.sequence_length is None else self.sequence_length
+        if length * self.in_channels != input_size:
+            raise ValueError("input_size must equal in_channels * sequence_length")
+        return self.in_channels, length
+
+    def _build_network(self, input_size: int) -> nn.Module:
+        channels, _ = self._shape(input_size)
+        return _TcnNetwork(
+            channels, self.num_channels, self.kernel_size, self.dropout,
+            self.dense_hidden_sizes, self.activation, self.negative_slope,
+        )
+
+    def _reshape_features(self, values: np.ndarray) -> torch.Tensor:
+        channels, length = self._shape(values.shape[1])
+        return torch.from_numpy(values).reshape(len(values), channels, length)
