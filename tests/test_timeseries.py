@@ -4,7 +4,7 @@ import pytest
 import torch
 from pytspredit import TsRegSW
 
-from pydaltoolboxdp import TorchTsMlp, TsConv1D, TsGru, TsLstm, TsTcn
+from pydaltoolboxdp import TorchTsMlp, TsConv1D, TsGru, TsLstm, TsNbeats, TsTcn
 
 
 @pytest.fixture
@@ -41,6 +41,10 @@ def lagged_data():
             input_size=4, num_channels=[4, 4], kernel_size=2,
             epochs=2, batch_size=2, random_state=139,
         ),
+        lambda: TsNbeats(
+            input_size=4, stack_types=("generic", "generic"), num_blocks=2,
+            num_layers=2, hidden_size=8, epochs=2, batch_size=2, random_state=163,
+        ),
     ],
 )
 def test_forecasters_implement_tsregsw_one_and_multi_step(factory, lagged_data):
@@ -76,6 +80,10 @@ def test_forecasters_implement_tsregsw_one_and_multi_step(factory, lagged_data):
         lambda: TsTcn(
             input_size=4, num_channels=[4, 4], kernel_size=2,
             epochs=2, batch_size=2, random_state=149,
+        ),
+        lambda: TsNbeats(
+            input_size=4, stack_types=("trend", "seasonality"), num_blocks=2,
+            num_layers=2, hidden_size=8, epochs=2, batch_size=2, random_state=167,
         ),
     ],
 )
@@ -213,4 +221,81 @@ def test_tcn_is_strictly_causal_and_learns_smooth_series():
         out_pert = model.network.tcn(perturbed)
     np.testing.assert_allclose(
         out_base[:, :, :3].numpy(), out_pert[:, :, :3].numpy(), atol=1e-7
+    )
+
+
+def test_nbeats_validates_hyperparameters():
+    with pytest.raises(ValueError, match="stack_types"):
+        TsNbeats(input_size=4, stack_types=[])
+    with pytest.raises(ValueError, match="stack_types"):
+        TsNbeats(input_size=4, stack_types=["unknown"])
+    with pytest.raises(ValueError, match="num_blocks"):
+        TsNbeats(input_size=4, num_blocks=0)
+    with pytest.raises(ValueError, match="num_layers"):
+        TsNbeats(input_size=4, num_layers=0)
+    with pytest.raises(ValueError, match="hidden_size"):
+        TsNbeats(input_size=4, hidden_size=0)
+    with pytest.raises(ValueError, match="trend_degree"):
+        TsNbeats(input_size=4, trend_degree=-1)
+    with pytest.raises(ValueError, match="harmonics"):
+        TsNbeats(input_size=4, harmonics=0)
+    with pytest.raises(ValueError, match="dropout"):
+        TsNbeats(input_size=4, dropout=1.0)
+
+
+def test_nbeats_interpretable_decomposition_and_weight_sharing():
+    t = np.linspace(0.0, 2.0 * np.pi, 36, dtype=np.float32)
+    series = 0.2 * t + np.sin(t)
+    x = pd.DataFrame(
+        [series[i : i + 6] for i in range(30)],
+        columns=["t6", "t5", "t4", "t3", "t2", "t1"],
+    )
+    y = series[6:]
+
+    interp = TsNbeats(
+        input_size=6,
+        stack_types=("trend", "seasonality"),
+        num_blocks=2,
+        num_layers=2,
+        hidden_size=12,
+        trend_degree=2,
+        harmonics=2,
+        share_weights=True,
+        epochs=15,
+        batch_size=8,
+        learning_rate=0.02,
+        validation_strategy="static",
+        stopping_rule="patience",
+        patience=5,
+        random_state=173,
+    ).fit(x, y)
+
+    unshared = TsNbeats(
+        input_size=6,
+        stack_types=("trend", "seasonality"),
+        num_blocks=2,
+        num_layers=2,
+        hidden_size=12,
+        trend_degree=2,
+        harmonics=2,
+        share_weights=False,
+        epochs=1,
+        batch_size=8,
+        random_state=173,
+    ).fit(x, y)
+
+    assert interp.train_loss_[-1] < interp.train_loss_[0]
+    assert interp.network.stacks[0][0] is interp.network.stacks[0][1]
+    shared_params = sum(p.numel() for p in interp.network.parameters())
+    unshared_params = sum(p.numel() for p in unshared.network.parameters())
+    assert shared_params < unshared_params
+
+    # Doubly-residual additive decomposition invariant
+    interp.network.eval()
+    tensor_x = torch.from_numpy(x.to_numpy(dtype=np.float32, copy=True))
+    with torch.no_grad():
+        total, components = interp.network.forward_components(tensor_x)
+    assert len(components) == 2
+    np.testing.assert_allclose(
+        total.numpy(), (components[0] + components[1]).numpy(), atol=1e-7
     )

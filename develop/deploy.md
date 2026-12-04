@@ -47,6 +47,11 @@ Nenhuma publicação ocorre sem autorização explícita do Eduardo.
   gate `reticulate` exato a `1e-7`, `R CMD check --no-manual` OK, `twine check` e smoke
   test da wheel em venv CPU limpo validados antes do upload autorizado ao PyPI em
   2026-12-04.
+- `1.3.707` — adiciona `TsNbeats` (N-BEATS genérico e interpretável tendência/sazonalidade
+  com `incremental=True` por padrão), pareada com `daltoolboxdp 1.6.707` (`ts_nbeats`);
+  `ruff`, 94 testes em `pytest`, gate `reticulate` exato a `1e-7`, `R CMD check --no-manual`
+  OK, `twine check` e smoke test da wheel em venv CPU limpo validados antes do upload
+  autorizado ao PyPI em 2026-12-04.
 
 Checklist por release:
 

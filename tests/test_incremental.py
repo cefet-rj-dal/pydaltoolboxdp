@@ -30,6 +30,7 @@ from pydaltoolboxdp import (
     TsConv1D,
     TsGru,
     TsLstm,
+    TsNbeats,
     TsTcn,
 )
 
@@ -297,6 +298,7 @@ def test_skcla_gb_incremental_and_reset():
         (TsConv1D, {"conv_channels": 4, "dense_hidden_sizes": 4}),
         (TsGru, {"hidden_size": 4}),
         (TsLstm, {"hidden_size": 4}),
+        (TsNbeats, {"stack_types": ("trend", "seasonality"), "num_blocks": 2, "num_layers": 2, "hidden_size": 8}),
         (TsTcn, {"num_channels": [4, 4], "kernel_size": 2}),
     ],
 )

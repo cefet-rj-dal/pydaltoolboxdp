@@ -21,14 +21,6 @@ Boeing (`1.1.707`, `1.2.707`, ...), nasce em `pydaltoolboxdp` com adaptador fino
 incremental (`incremental=True` quando aplicável), exemplos alinhados R↔Python, gate
 `reticulate` a `1e-7` e `References:` completas na docstring da classe.
 
-### `1.3.707` — `TsNbeats` / `ts_nbeats` (Séries temporais, base `TsRegSW`)
-- **Escopo:** arquitetura N-BEATS com blocos de backcast/forecast residuais (pilha genérica e
-  interpretável de tendência/sazonalidade).
-- **Referências:**
-  - Oreshkin, B. N., Carpov, D., Chapados, N., & Bengio, Y. (2020). *N-BEATS: Neural basis
-    expansion analysis for interpretable time series forecasting*. International Conference on
-    Learning Representations (ICLR 2020).
-
 ### `1.4.707` — `TsPatchTst` / `ts_patchtst` (Séries temporais, base `TsRegSW`)
 - **Escopo:** Transformer baseado em patches temporais com independência de canais para
   previsão de horizontes mais longos.

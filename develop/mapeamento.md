@@ -39,6 +39,7 @@ Legenda: ✅ implementado · 🔜 próximo · ⬜ planejado · 🗑 redundante/r
 | `ts_conv1d` | `TsConv1D` | `TsRegSW` | ✅ 0.5.0 publicada (ponte R e paridade) |
 | `ts_gru` | `TsGru` | `TsRegSW` | ✅ 1.1.707 publicada (ponte R e paridade) |
 | `ts_lstm` | `TsLstm` | `TsRegSW` | ✅ 0.5.0 publicada (ponte R e paridade) |
+| `ts_nbeats` | `TsNbeats` | `TsRegSW` | ✅ 1.3.707 publicada (ponte R e paridade) |
 | `ts_tcn` | `TsTcn` | `TsRegSW` | ✅ 1.2.707 publicada (ponte R e paridade) |
 
 ## Detecção de eventos (`pyharbinger`)
@@ -62,8 +63,8 @@ o adaptador S3/reticulate e Python exercita diretamente a implementação compar
 | early stopping de autoencoder | `autoencoder/21`, `22` | `autoencoder/21`, `22` | 2 ↔ 2 |
 | classificação | `classification/05`, `07`, `08` | `classification/01`, `02`, `03` | 3 ↔ 3 |
 | regressão | `regression/01`--`03` | `regression/01`--`03` | 3 ↔ 3; Boston no R e diabetes no Python são documentados |
-| representação e previsão TS | `timeseries/01`, `02`, `11`--`15`, `21`--`23` | `timeseries/04`, `05`, `01`--`03`, `06`--`10` | 10 ↔ 10 |
-| previsão multivariada | `multivariate/16`--`20` | `multivariate/01`--`05` | 5 ↔ 5 |
+| representação e previsão TS | `timeseries/01`, `02`, `11`--`16`, `21`--`23` | `timeseries/04`, `05`, `01`--`03`, `06`--`11` | 11 ↔ 11 |
+| previsão multivariada | `multivariate/16`--`21` | `multivariate/01`--`06` | 6 ↔ 6 |
 | ambiente | `gpu/00` | `gpu/00` | 1 ↔ 1 |
 | eventos Deep ++ | 12 casos em `anomalies/` e `change_point/` | 12 configurações em `events/01`--`03` | 12 ↔ 12 |
 

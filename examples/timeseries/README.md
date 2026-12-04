@@ -10,3 +10,4 @@
 - [08 — LSTM incremental learning](08-ts-lstm-incremental.md): refine recurrent weights across sequential windows.
 - [09 — GRU](09-ts-gru.md): gated recurrent unit lag-window forecasting.
 - [10 — TCN](10-ts-tcn.md): causal dilated temporal convolutional network forecasting.
+- [11 — N-BEATS](11-ts-nbeats.md): doubly-residual neural basis expansion forecasting.

@@ -273,3 +273,26 @@
   `daltoolboxdp/develop/parity/timeseries_reticulate.R` exato a `1e-7`.
 - `python -m build`, `twine check` e smoke test da wheel `1.2.707` em venv CPU limpo validados;
   publicada no PyPI e integrada ao `main` de ambos os repositórios com autorização explícita.
+
+## N-BEATS para séries temporais (`TsNbeats` / `ts_nbeats`) — 1.3.707 (2026-12-04)
+
+- Implementada a classe `TsNbeats` (com `_NbeatsBlock` e `_NbeatsNetwork`, pilhas duplamente
+  residuais de backcast/forecast nos modos genérico e interpretável de tendência polinomial e
+  sazonalidade de Fourier, além de `share_weights` opcional) sobre `(_TorchTsMixin, TsRegSW)` em
+  `src/pydaltoolboxdp/timeseries.py` e exportada em `src/pydaltoolboxdp/__init__.py`, com CPU por
+  padrão, `random_state`, validação/early stopping, aprendizado incremental (`incremental=True`
+  por padrão) e docstring completa com teoria, `References:` (Oreshkin et al. 2020; Paszke et al.
+  2019) e `Porting:`.
+- Adicionados testes de contrato (`TsRegSW` one-step e multi-step), reprodutibilidade (`seed`),
+  validação de hiperparâmetros, invariantes científicos (decomposição aditiva exata das pilhas
+  interpretáveis, compartilhamento de pesos e queda de loss) e aprendizado incremental em
+  `tests/test_timeseries.py` e `tests/test_incremental.py`; `ruff check .` e 94 testes em
+  `pytest` passaram.
+- Criados e renderizados os exemplos Python `notebooks/timeseries/11-ts-nbeats.md` e
+  `notebooks/multivariate/06-ts-nbeats-mv.md` (e respectivos `README.md`) sob `examples/`.
+- Implementado o adaptador S3 fino `ts_nbeats` em `daltoolboxdp` (`1.6.707`, requerendo
+  `pydaltoolboxdp>=1.3.707`), com `man/ts_nbeats.Rd`, `NAMESPACE`, testes incrementais em
+  `tests/testthat/test-incremental.R` (27/27 PASS), exemplos R univariado e multivariado, gate
+  `daltoolboxdp/develop/parity/timeseries_reticulate.R` exato a `1e-7` e `R CMD check --no-manual` OK.
+- `python -m build`, `twine check` e smoke test da wheel `1.3.707` em venv CPU limpo validados;
+  publicada no PyPI e integrada ao `main` de ambos os repositórios com autorização explícita.

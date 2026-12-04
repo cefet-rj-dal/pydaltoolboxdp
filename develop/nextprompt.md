@@ -4,11 +4,11 @@ Leia `develop/{planejamento,historico,mapeamento,parity,deploy}.md` antes de agi
 
 ## Estado base validado
 
-- `pydaltoolboxdp` está na versão `1.2.707` (publicada no PyPI e integrada em `origin/main`),
-  com 24 classes Deep ++ consolidadas e validadas (89 testes + `ruff` verdes, exemplos Python
+- `pydaltoolboxdp` está na versão `1.3.707` (publicada no PyPI e integrada em `origin/main`),
+  com 25 classes Deep ++ consolidadas e validadas (94 testes + `ruff` verdes, exemplos Python
   e R renderizados sem erro, gates `reticulate` exatos a `1e-7`, `R CMD check --no-manual` OK).
-- `daltoolboxdp` está na versão `1.5.707` (integrada em `origin/main`, com adaptador `ts_tcn`,
-  `testthat` 24/24 PASS e gate `timeseries_reticulate.R` exato a `1e-7`).
+- `daltoolboxdp` está na versão `1.6.707` (integrada em `origin/main`, com adaptador `ts_nbeats`,
+  `testthat` 27/27 PASS e gate `timeseries_reticulate.R` exato a `1e-7`).
 - Os repositórios irmãos `daltoolboxdp` (`9a777a0`) e `harbinger` (`f850d98a`) já estão
   integrados em `origin`.
 - Pendência menor opcional do marco `1.0.0`: criar workflow de CI CPU-only em
@@ -22,7 +22,7 @@ seguindo todas as regras permanentes e referências registradas em `develop/plan
 
 - [x] `1.1.707` — `TsGru` / `ts_gru` (Séries temporais, base `TsRegSW`)
 - [x] `1.2.707` — `TsTcn` / `ts_tcn` (Séries temporais, base `TsRegSW`)
-- [ ] `1.3.707` — `TsNbeats` / `ts_nbeats` (Séries temporais, base `TsRegSW`)
+- [x] `1.3.707` — `TsNbeats` / `ts_nbeats` (Séries temporais, base `TsRegSW`)
 - [ ] `1.4.707` — `TsPatchTst` / `ts_patchtst` (Séries temporais, base `TsRegSW`)
 - [ ] `1.5.707` — `TorchTabResnet` / `torch_tab_resnet` (Tabular, bases `Classification` / `Regression`)
 - [ ] `1.6.707` — `TorchTabFtTransformer` / `torch_tab_fttransformer` (Tabular, bases `Classification` / `Regression`)

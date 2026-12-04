@@ -18,7 +18,7 @@ from ._training import (
 )
 from .supervised import _MlpNetwork
 
-__all__ = ["TorchTsMlp", "TsConv1D", "TsGru", "TsLstm", "TsTcn"]
+__all__ = ["TorchTsMlp", "TsConv1D", "TsGru", "TsLstm", "TsNbeats", "TsTcn"]
 
 
 class _TorchTsMixin:
@@ -811,3 +811,217 @@ class TsTcn(_TorchTsMixin, TsRegSW):
     def _reshape_features(self, values: np.ndarray) -> torch.Tensor:
         channels, length = self._shape(values.shape[1])
         return torch.from_numpy(values).reshape(len(values), channels, length)
+
+
+def _nbeats_stack_types(stack_types) -> list[str]:
+    if isinstance(stack_types, str):
+        items = [stack_types]
+    else:
+        items = list(stack_types)
+    if not items:
+        raise ValueError("stack_types must not be empty")
+    normalized = [str(item).lower() for item in items]
+    valid = {"generic", "trend", "seasonality"}
+    invalid = [item for item in normalized if item not in valid]
+    if invalid:
+        raise ValueError(f"stack_types entries must be in {sorted(valid)}, got {invalid}")
+    return normalized
+
+
+class _NbeatsBlock(nn.Module):
+    def __init__(
+        self,
+        input_size: int,
+        hidden_size: int,
+        num_layers: int,
+        stack_type: str,
+        trend_degree: int,
+        harmonics: int,
+        dropout: float,
+        activation_name: str,
+        negative_slope: float,
+    ) -> None:
+        super().__init__()
+        self.stack_type = stack_type
+        layers: list[nn.Module] = []
+        previous = int(input_size)
+        for _ in range(int(num_layers)):
+            layers.append(nn.Linear(previous, int(hidden_size)))
+            layers.append(activation(activation_name, negative_slope))
+            if float(dropout) > 0.0:
+                layers.append(nn.Dropout(float(dropout)))
+            previous = int(hidden_size)
+        self.fc = nn.Sequential(*layers)
+
+        if stack_type == "generic":
+            theta_dim = int(hidden_size)
+            self.theta_b = nn.Linear(int(hidden_size), theta_dim, bias=False)
+            self.theta_f = nn.Linear(int(hidden_size), theta_dim, bias=False)
+            self.backcast_basis = nn.Linear(theta_dim, int(input_size))
+            self.forecast_basis = nn.Linear(theta_dim, 1)
+        elif stack_type == "trend":
+            theta_dim = int(trend_degree) + 1
+            self.theta_b = nn.Linear(int(hidden_size), theta_dim, bias=False)
+            self.theta_f = nn.Linear(int(hidden_size), theta_dim, bias=False)
+            t_b = torch.linspace(-1.0, 0.0, int(input_size), dtype=torch.float32)
+            t_f = torch.tensor([1.0 / max(1, int(input_size))], dtype=torch.float32)
+            powers = torch.arange(theta_dim, dtype=torch.float32).unsqueeze(1)
+            self.register_buffer("basis_b", t_b.unsqueeze(0) ** powers)
+            self.register_buffer("basis_f", t_f.unsqueeze(0) ** powers)
+        else:  # seasonality
+            theta_dim = 2 * int(harmonics)
+            self.theta_b = nn.Linear(int(hidden_size), theta_dim, bias=False)
+            self.theta_f = nn.Linear(int(hidden_size), theta_dim, bias=False)
+            t_b = torch.arange(int(input_size), dtype=torch.float32) / float(input_size)
+            t_f = torch.tensor([1.0], dtype=torch.float32)
+            freq = (2.0 * np.pi) * torch.arange(1, int(harmonics) + 1, dtype=torch.float32)
+            angles_b = freq.unsqueeze(1) * t_b.unsqueeze(0)
+            angles_f = freq.unsqueeze(1) * t_f.unsqueeze(0)
+            self.register_buffer("basis_b", torch.cat([torch.cos(angles_b), torch.sin(angles_b)], dim=0))
+            self.register_buffer("basis_f", torch.cat([torch.cos(angles_f), torch.sin(angles_f)], dim=0))
+
+    def forward(self, values: torch.Tensor) -> tuple[torch.Tensor, torch.Tensor]:
+        hidden = self.fc(values)
+        theta_b = self.theta_b(hidden)
+        theta_f = self.theta_f(hidden)
+        if self.stack_type == "generic":
+            return self.backcast_basis(theta_b), self.forecast_basis(theta_f)
+        return theta_b @ self.basis_b, theta_f @ self.basis_f
+
+
+class _NbeatsNetwork(nn.Module):
+    def __init__(
+        self,
+        input_size: int,
+        stack_types: list[str],
+        num_blocks: int,
+        num_layers: int,
+        hidden_size: int,
+        trend_degree: int,
+        harmonics: int,
+        share_weights: bool,
+        dropout: float,
+        activation_name: str,
+        negative_slope: float,
+    ) -> None:
+        super().__init__()
+        self.stack_types = list(stack_types)
+        self.stacks = nn.ModuleList()
+        for stack_type in stack_types:
+            if share_weights:
+                shared = _NbeatsBlock(
+                    input_size, hidden_size, num_layers, stack_type,
+                    trend_degree, harmonics, dropout, activation_name, negative_slope,
+                )
+                self.stacks.append(nn.ModuleList([shared for _ in range(int(num_blocks))]))
+            else:
+                self.stacks.append(
+                    nn.ModuleList(
+                        [
+                            _NbeatsBlock(
+                                input_size, hidden_size, num_layers, stack_type,
+                                trend_degree, harmonics, dropout, activation_name, negative_slope,
+                            )
+                            for _ in range(int(num_blocks))
+                        ]
+                    )
+                )
+
+    def forward_components(self, values: torch.Tensor) -> tuple[torch.Tensor, list[torch.Tensor]]:
+        residual = values
+        total_forecast = torch.zeros((values.shape[0], 1), dtype=values.dtype, device=values.device)
+        stack_forecasts: list[torch.Tensor] = []
+        for blocks in self.stacks:
+            stack_sum = torch.zeros_like(total_forecast)
+            for block in blocks:
+                backcast, forecast = block(residual)
+                residual = residual - backcast
+                stack_sum = stack_sum + forecast
+            total_forecast = total_forecast + stack_sum
+            stack_forecasts.append(stack_sum)
+        return total_forecast, stack_forecasts
+
+    def forward(self, values: torch.Tensor) -> torch.Tensor:
+        forecast, _ = self.forward_components(values)
+        return forecast
+
+
+class TsNbeats(_TorchTsMixin, TsRegSW):
+    """N-BEATS sliding-window forecaster with doubly-residual stacks.
+
+    Implements Neural Basis Expansion Analysis for Time Series (N-BEATS) with
+    configurable stacks of residual backcast/forecast blocks. Supports both
+    generic stacks (``stack_types=("generic", "generic")``) and interpretable
+    trend/seasonality decompositions (``stack_types=("trend", "seasonality")``),
+    optional weight sharing across blocks in a stack, one-step and recursive
+    multi-step forecasting (via ``TsRegSW`` / ``TsRegswMv``), validation/early
+    stopping, and incremental learning (``incremental=True`` by default).
+
+    References:
+        Oreshkin, B. N., Carpov, D., Chapados, N., & Bengio, Y. (2020).
+        N-BEATS: Neural basis expansion analysis for interpretable time series
+        forecasting. International Conference on Learning Representations
+        (ICLR 2020).
+        Paszke, A., et al. (2019). PyTorch. NeurIPS 32.
+
+    Porting:
+        Native Deep ++ Python implementation paired with the thin ``reticulate``
+        adapter ``ts_nbeats`` in ``daltoolboxdp``. Fidelity: exact parity to
+        ``1e-7`` between Python and R; one-step/multi-step orchestration comes
+        from ``TsRegSW``.
+    """
+
+    def __init__(
+        self, preprocess=None, input_size: int | None = None, input_map=None,
+        stack_types=("generic", "generic"), num_blocks: int = 2, num_layers: int = 4,
+        hidden_size: int = 32, trend_degree: int = 2, harmonics: int | None = None,
+        share_weights: bool = False, dropout: float = 0.0, activation: str = "relu",
+        epochs: int = 100, learning_rate: float = 0.001, lr: float | None = None,
+        validation_strategy: str = "static", stopping_rule: str = "none",
+        negative_slope: float = 0.01, val_ratio: float = 0.33,
+        batch_size: int = 1, patience: int = 3, min_delta: float = 0.0,
+        sma_window: int = 30, ema_alpha: float = 0.2, test_window: int = 30,
+        p_value: float = 0.05, reshuffle_freq: int = 1,
+        random_state: int | None = None, device: str | None = None,
+        incremental: bool = True,
+    ) -> None:
+        TsRegSW.__init__(self, preprocess, input_size, input_map)
+        stacks = _nbeats_stack_types(stack_types)
+        if int(num_blocks) <= 0:
+            raise ValueError("num_blocks must be positive")
+        if int(num_layers) <= 0:
+            raise ValueError("num_layers must be positive")
+        if int(hidden_size) <= 0:
+            raise ValueError("hidden_size must be positive")
+        if int(trend_degree) < 0:
+            raise ValueError("trend_degree must be non-negative")
+        if harmonics is not None and int(harmonics) <= 0:
+            raise ValueError("harmonics must be positive")
+        if not 0.0 <= float(dropout) < 1.0:
+            raise ValueError("dropout must be in [0, 1)")
+        self.stack_types = stacks
+        self.num_blocks = int(num_blocks)
+        self.num_layers = int(num_layers)
+        self.hidden_size = int(hidden_size)
+        self.trend_degree = int(trend_degree)
+        self.harmonics = None if harmonics is None else int(harmonics)
+        self.share_weights = bool(share_weights)
+        self.dropout = float(dropout)
+        self.activation = str(activation)
+        self.negative_slope = float(negative_slope)
+        self._initialize_training(
+            epochs=epochs, learning_rate=learning_rate, lr=lr,
+            validation_strategy=validation_strategy, stopping_rule=stopping_rule,
+            val_ratio=val_ratio, batch_size=batch_size, patience=patience,
+            min_delta=min_delta, sma_window=sma_window, ema_alpha=ema_alpha,
+            test_window=test_window, p_value=p_value, reshuffle_freq=reshuffle_freq,
+            random_state=random_state, device=device, incremental=incremental,
+        )
+
+    def _build_network(self, input_size: int) -> nn.Module:
+        harmonics = max(1, int(input_size) // 2) if self.harmonics is None else self.harmonics
+        return _NbeatsNetwork(
+            input_size, self.stack_types, self.num_blocks, self.num_layers,
+            self.hidden_size, self.trend_degree, harmonics, self.share_weights,
+            self.dropout, self.activation, self.negative_slope,
+        )
