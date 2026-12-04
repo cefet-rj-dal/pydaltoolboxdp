@@ -28,6 +28,7 @@ from pydaltoolboxdp import (
     TorchRegMlp,
     TorchTsMlp,
     TsConv1D,
+    TsGru,
     TsLstm,
 )
 
@@ -293,6 +294,7 @@ def test_skcla_gb_incremental_and_reset():
     [
         (TorchTsMlp, {"hidden_sizes": [8], "dropout": 0.0}),
         (TsConv1D, {"conv_channels": 4, "dense_hidden_sizes": 4}),
+        (TsGru, {"hidden_size": 4}),
         (TsLstm, {"hidden_size": 4}),
     ],
 )

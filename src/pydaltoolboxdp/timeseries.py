@@ -18,7 +18,7 @@ from ._training import (
 )
 from .supervised import _MlpNetwork
 
-__all__ = ["TorchTsMlp", "TsConv1D", "TsLstm"]
+__all__ = ["TorchTsMlp", "TsConv1D", "TsGru", "TsLstm"]
 
 
 class _TorchTsMixin:
@@ -522,6 +522,117 @@ class TsLstm(_TorchTsMixin, TsRegSW):
         _, feature_size = self._shape(input_size)
         hidden_size = input_size if self.hidden_size is None else self.hidden_size
         return _LstmNetwork(
+            feature_size, hidden_size, self.num_layers, self.dropout,
+            self.bidirectional, self.mlp_hidden_sizes, self.activation,
+            self.negative_slope,
+        )
+
+    def _reshape_features(self, values: np.ndarray) -> torch.Tensor:
+        length, feature_size = self._shape(values.shape[1])
+        return torch.from_numpy(values).reshape(len(values), length, feature_size)
+
+
+class _GruNetwork(nn.Module):
+    def __init__(
+        self, feature_size: int, hidden_size: int, num_layers: int, dropout: float,
+        bidirectional: bool, mlp_hidden_sizes, activation_name: str,
+        negative_slope: float,
+    ) -> None:
+        super().__init__()
+        effective_dropout = float(dropout) if int(num_layers) > 1 else 0.0
+        self.gru = nn.GRU(
+            input_size=feature_size, hidden_size=hidden_size, num_layers=num_layers,
+            dropout=effective_dropout, bidirectional=bidirectional, batch_first=True,
+        )
+        previous = hidden_size * (2 if bidirectional else 1)
+        head = []
+        for size in mlp_hidden_sizes:
+            head.extend([nn.Linear(previous, size), activation(activation_name, negative_slope)])
+            previous = size
+        head.append(nn.Linear(previous, 1))
+        self.fc = nn.Sequential(*head)
+
+    def forward(self, values: torch.Tensor) -> torch.Tensor:
+        output, _ = self.gru(values)
+        return self.fc(output[:, -1, :])
+
+
+class TsGru(_TorchTsMixin, TsRegSW):
+    """GRU sliding-window forecaster with an optional dense head.
+
+    Uses a Gated Recurrent Unit (GRU) recurrent backbone with update and reset
+    gates to capture temporal dependencies across lagged sliding windows with
+    fewer parameters than an equivalent LSTM. Supports univariate and
+    multivariate orchestration (via ``TsRegSW`` / ``TsRegswMv``), one-step and
+    recursive multi-step forecasting, validation/early stopping, and
+    incremental learning (``incremental=True`` by default).
+
+    References:
+        Cho, K., van Merriënboer, B., Gulcehre, C., Bahdanau, D., Bougares, F.,
+        Schwenk, H., & Bengio, Y. (2014). Learning Phrase Representations using
+        RNN Encoder–Decoder for Statistical Machine Translation. Proceedings of
+        the 2014 Conference on Empirical Methods in Natural Language Processing
+        (EMNLP), pp. 1724–1734.
+        Chung, J., Gulcehre, C., Cho, K., & Bengio, Y. (2014). Empirical
+        Evaluation of Gated Recurrent Neural Networks on Sequence Modeling.
+        NeurIPS 2014 Workshop on Deep Learning (arXiv:1412.3555).
+        Paszke, A., et al. (2019). PyTorch. NeurIPS 32.
+
+    Porting:
+        Native Deep ++ Python implementation paired with the thin ``reticulate``
+        adapter ``ts_gru`` in ``daltoolboxdp``. Fidelity: exact parity to
+        ``1e-7`` between Python and R; one-step/multi-step orchestration comes
+        from ``TsRegSW``.
+    """
+
+    def __init__(
+        self, preprocess=None, input_size: int | None = None, input_map=None,
+        hidden_size: int | None = None, sequence_length: int | None = None,
+        num_layers: int = 1, dropout: float = 0.0, bidirectional: bool = False,
+        mlp_hidden_sizes=(), activation: str = "relu", epochs: int = 100,
+        learning_rate: float = 0.001, lr: float | None = None,
+        validation_strategy: str = "static", stopping_rule: str = "none",
+        negative_slope: float = 0.01, val_ratio: float = 0.33,
+        batch_size: int = 1, patience: int = 3, min_delta: float = 0.0,
+        sma_window: int = 30, ema_alpha: float = 0.2, test_window: int = 30,
+        p_value: float = 0.05, reshuffle_freq: int = 1,
+        random_state: int | None = None, device: str | None = None,
+        incremental: bool = True,
+    ) -> None:
+        TsRegSW.__init__(self, preprocess, input_size, input_map)
+        if hidden_size is not None and int(hidden_size) <= 0:
+            raise ValueError("hidden_size must be positive")
+        if int(num_layers) <= 0:
+            raise ValueError("num_layers must be positive")
+        if not 0.0 <= float(dropout) < 1.0:
+            raise ValueError("dropout must be in [0, 1)")
+        self.hidden_size = None if hidden_size is None else int(hidden_size)
+        self.sequence_length = None if sequence_length is None else int(sequence_length)
+        self.num_layers = int(num_layers)
+        self.dropout = float(dropout)
+        self.bidirectional = bool(bidirectional)
+        self.mlp_hidden_sizes = int_list(mlp_hidden_sizes, allow_empty=True)
+        self.activation = str(activation)
+        self.negative_slope = float(negative_slope)
+        self._initialize_training(
+            epochs=epochs, learning_rate=learning_rate, lr=lr,
+            validation_strategy=validation_strategy, stopping_rule=stopping_rule,
+            val_ratio=val_ratio, batch_size=batch_size, patience=patience,
+            min_delta=min_delta, sma_window=sma_window, ema_alpha=ema_alpha,
+            test_window=test_window, p_value=p_value, reshuffle_freq=reshuffle_freq,
+            random_state=random_state, device=device, incremental=incremental,
+        )
+
+    def _shape(self, input_size: int) -> tuple[int, int]:
+        length = input_size if self.sequence_length is None else self.sequence_length
+        if length <= 0 or input_size % length != 0:
+            raise ValueError("input_size must be divisible by sequence_length")
+        return length, input_size // length
+
+    def _build_network(self, input_size: int) -> nn.Module:
+        _, feature_size = self._shape(input_size)
+        hidden_size = input_size if self.hidden_size is None else self.hidden_size
+        return _GruNetwork(
             feature_size, hidden_size, self.num_layers, self.dropout,
             self.bidirectional, self.mlp_hidden_sizes, self.activation,
             self.negative_slope,

@@ -38,6 +38,10 @@ Nenhuma publicação ocorre sem autorização explícita do Eduardo.
   aprendizado incremental; `ruff`, 78 testes e `twine check` validados antes do upload
   autorizado ao PyPI em 2026-12-04 (substituindo a publicação intermediária `1.0.728`
   para aderir à convenção Boeing).
+- `1.1.707` — adiciona `TsGru` (com `incremental=True` por padrão), pareada com
+  `daltoolboxdp 1.4.707` (`ts_gru`); `ruff`, 84 testes em `pytest`, gate `reticulate` exato
+  a `1e-7`, `R CMD check --no-manual` OK, `twine check` e smoke test da wheel em venv CPU
+  limpo validados antes do upload autorizado ao PyPI em 2026-12-04.
 
 Checklist por release:
 

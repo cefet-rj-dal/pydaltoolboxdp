@@ -4,10 +4,11 @@ Leia `develop/{planejamento,historico,mapeamento,parity,deploy}.md` antes de agi
 
 ## Estado base validado
 
-- `pydaltoolboxdp` está na versão `1.0.707` (`Development Status :: 5 - Production/Stable`,
-  commit `5e455c5` em `origin/main`), com as 22 classes Deep ++ consolidadas e validadas
-  (57 testes + `ruff` verdes, 36 notebooks Python e 54 fontes R renderizados sem erro,
-  gates `reticulate` exatos a `1e-7`, `R CMD check --no-manual` OK).
+- `pydaltoolboxdp` está na versão `1.1.707` (publicada no PyPI e integrada em `origin/main`),
+  com 23 classes Deep ++ consolidadas e validadas (84 testes + `ruff` verdes, exemplos Python
+  e R renderizados sem erro, gates `reticulate` exatos a `1e-7`, `R CMD check --no-manual` OK).
+- `daltoolboxdp` está na versão `1.4.707` (integrada em `origin/main`, com adaptador `ts_gru`,
+  `testthat` 21/21 PASS e gate `timeseries_reticulate.R` exato a `1e-7`).
 - Os repositórios irmãos `daltoolboxdp` (`9a777a0`) e `harbinger` (`f850d98a`) já estão
   integrados em `origin`.
 - Pendência menor opcional do marco `1.0.0`: criar workflow de CI CPU-only em
@@ -19,13 +20,13 @@ Leia `develop/{planejamento,historico,mapeamento,parity,deploy}.md` antes de agi
 Implemente **apenas o próximo modelo pendente** da fila abaixo (a menos que eu indique outro)
 seguindo todas as regras permanentes e referências registradas em `develop/planejamento.md`:
 
-- [ ] `1.1.0` — `TsGru` / `ts_gru` (Séries temporais, base `TsRegSW`)
-- [ ] `1.2.0` — `TsTcn` / `ts_tcn` (Séries temporais, base `TsRegSW`)
-- [ ] `1.3.0` — `TsNbeats` / `ts_nbeats` (Séries temporais, base `TsRegSW`)
-- [ ] `1.4.0` — `TsPatchTst` / `ts_patchtst` (Séries temporais, base `TsRegSW`)
-- [ ] `1.5.0` — `TorchTabResnet` / `torch_tab_resnet` (Tabular, bases `Classification` / `Regression`)
-- [ ] `1.6.0` — `TorchTabFtTransformer` / `torch_tab_fttransformer` (Tabular, bases `Classification` / `Regression`)
-- [ ] `1.7.0` — `HanTranAd` / `han_tranad` (Detecção de eventos, base `Harbinger`)
+- [x] `1.1.707` — `TsGru` / `ts_gru` (Séries temporais, base `TsRegSW`)
+- [ ] `1.2.707` — `TsTcn` / `ts_tcn` (Séries temporais, base `TsRegSW`)
+- [ ] `1.3.707` — `TsNbeats` / `ts_nbeats` (Séries temporais, base `TsRegSW`)
+- [ ] `1.4.707` — `TsPatchTst` / `ts_patchtst` (Séries temporais, base `TsRegSW`)
+- [ ] `1.5.707` — `TorchTabResnet` / `torch_tab_resnet` (Tabular, bases `Classification` / `Regression`)
+- [ ] `1.6.707` — `TorchTabFtTransformer` / `torch_tab_fttransformer` (Tabular, bases `Classification` / `Regression`)
+- [ ] `1.7.707` — `HanTranAd` / `han_tranad` (Detecção de eventos, base `Harbinger`)
 
 ## Roteiro obrigatório para o modelo da sessão
 

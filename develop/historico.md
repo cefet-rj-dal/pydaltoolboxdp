@@ -227,3 +227,26 @@
   `timeseries/08`) e atualizados os respectivos `README.md`.
 - `ruff check .` e 78 testes em `pytest` passaram; pacote `1.0.737` construído, verificado
   com `twine check`, enviado ao GitHub, publicado no PyPI e instalado localmente.
+
+## GRU para séries temporais (`TsGru` / `ts_gru`) — 1.1.707 (2026-12-04)
+
+- Implementada a classe `TsGru` sobre `(_TorchTsMixin, TsRegSW)` em `src/pydaltoolboxdp/timeseries.py`
+  e exportada em `src/pydaltoolboxdp/__init__.py`, com PyTorch em CPU por padrão, `random_state`,
+  validação/early stopping, múltiplas camadas/dropout/bidirecionalidade, cabeça densa opcional,
+  aprendizado incremental (`incremental=True` por padrão e override por chamada em `fit()`) e
+  docstring completa com teoria, `References:` (Cho et al. 2014; Chung et al. 2014; Paszke et al.
+  2019) e `Porting:`.
+- Adicionados testes de contrato (`TsRegSW` one-step e multi-step), reprodutibilidade (`seed`),
+  validação de hiperparâmetros, configurações avançadas com early stopping, invariantes científicos
+  (menor número de parâmetros que `TsLstm` e queda de loss em série suave) e aprendizado
+  incremental em `tests/test_timeseries.py` e `tests/test_incremental.py`; `ruff check .` e 84
+  testes em `pytest` passaram.
+- Criados e renderizados os exemplos Python `notebooks/timeseries/09-ts-gru.md` e
+  `notebooks/multivariate/04-ts-gru-mv.md` (e respectivos `README.md`) sob `examples/`.
+- Implementado o adaptador S3 fino `ts_gru` em `daltoolboxdp` (`1.4.707`, requerendo
+  `pydaltoolboxdp>=1.1.707`), com `man/ts_gru.Rd`, `NAMESPACE`, testes incrementais em
+  `tests/testthat/test-incremental.R` (21/21 PASS), exemplos R univariado e multivariado e gate
+  `daltoolboxdp/develop/parity/timeseries_reticulate.R` exato a `1e-7`.
+- `python -m build` gerou `pydaltoolboxdp-1.1.707` (sdist e wheel), `twine check` passou e o
+  smoke test em venv CPU isolado confirmou versão `1.1.707` e previsões multi-step finitas.
+  Publicada no PyPI e integrada ao `main` de ambos os repositórios com autorização explícita.

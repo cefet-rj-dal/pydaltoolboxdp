@@ -8,3 +8,4 @@
 - [06 — LSTM with static patience](06-ts-lstm-static-patience.md): early stopping on a fixed validation tail.
 - [07 — LSTM with dynamic patience](07-ts-lstm-dynamic-patience.md): early stopping on reshuffled validation.
 - [08 — LSTM incremental learning](08-ts-lstm-incremental.md): refine recurrent weights across sequential windows.
+- [09 — GRU](09-ts-gru.md): gated recurrent unit lag-window forecasting.

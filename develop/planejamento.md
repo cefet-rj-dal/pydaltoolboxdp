@@ -15,31 +15,20 @@ correspondência R↔Python fica em `mapeamento.md`; o protocolo de validação,
 
 ## Roadmap pós-`1.0.0` — Expansão Deep ++ (1 método novo por release)
 
-Regra de entrega: cada método novo corresponde a uma release menor dedicada (`1.1.0`,
-`1.2.0`, ...), nasce em `pydaltoolboxdp` com adaptador fino `reticulate` em `daltoolboxdp`,
-testes de contrato/qualidade em CPU, exemplos alinhados R↔Python, gate `reticulate` a `1e-7`
-e `References:` completas na docstring da classe.
+Regra de entrega: cada método novo corresponde a uma release menor dedicada no padrão
+Boeing (`1.1.707`, `1.2.707`, ...), nasce em `pydaltoolboxdp` com adaptador fino
+`reticulate` em `daltoolboxdp`, testes de contrato/qualidade em CPU, suporte a aprendizado
+incremental (`incremental=True` quando aplicável), exemplos alinhados R↔Python, gate
+`reticulate` a `1e-7` e `References:` completas na docstring da classe.
 
-### `1.1.0` — `TsGru` / `ts_gru` (Séries temporais, base `TsRegSW`)
-- **Escopo:** rede recorrente GRU para previsão one-step e recursiva multi-step (univariada e
-  multivariada), alternativa mais leve ao `TsLstm`.
-- **Referências:**
-  - Cho, K., van Merriënboer, B., Gulcehre, C., Bahdanau, D., Bougares, F., Schwenk, H., &
-    Bengio, Y. (2014). *Learning Phrase Representations using RNN Encoder–Decoder for
-    Statistical Machine Translation*. Proceedings of the 2014 Conference on Empirical Methods
-    in Natural Language Processing (EMNLP), pp. 1724–1734.
-  - Chung, J., Gulcehre, C., Cho, K., & Bengio, Y. (2014). *Empirical Evaluation of Gated
-    Recurrent Neural Networks on Sequence Modeling*. NeurIPS 2014 Workshop on Deep Learning
-    (arXiv:1412.3555).
-
-### `1.2.0` — `TsTcn` / `ts_tcn` (Séries temporais, base `TsRegSW`)
+### `1.2.707` — `TsTcn` / `ts_tcn` (Séries temporais, base `TsRegSW`)
 - **Escopo:** Temporal Convolutional Network com convoluções causais dilatadas e conexões
   residuais para janelas longas.
 - **Referências:**
   - Bai, S., Kolter, J. Z., & Koltun, V. (2018). *An Empirical Evaluation of Generic
     Convolutional and Recurrent Networks for Sequence Modeling*. arXiv:1803.01271.
 
-### `1.3.0` — `TsNbeats` / `ts_nbeats` (Séries temporais, base `TsRegSW`)
+### `1.3.707` — `TsNbeats` / `ts_nbeats` (Séries temporais, base `TsRegSW`)
 - **Escopo:** arquitetura N-BEATS com blocos de backcast/forecast residuais (pilha genérica e
   interpretável de tendência/sazonalidade).
 - **Referências:**
@@ -47,7 +36,7 @@ e `References:` completas na docstring da classe.
     expansion analysis for interpretable time series forecasting*. International Conference on
     Learning Representations (ICLR 2020).
 
-### `1.4.0` — `TsPatchTst` / `ts_patchtst` (Séries temporais, base `TsRegSW`)
+### `1.4.707` — `TsPatchTst` / `ts_patchtst` (Séries temporais, base `TsRegSW`)
 - **Escopo:** Transformer baseado em patches temporais com independência de canais para
   previsão de horizontes mais longos.
 - **Referências:**
@@ -58,7 +47,7 @@ e `References:` completas na docstring da classe.
     & Polosukhin, I. (2017). *Attention Is All You Need*. Advances in Neural Information
     Processing Systems (NeurIPS 2017), 30.
 
-### `1.5.0` — `TorchTabResnet` / `torch_tab_resnet` (Tabular, bases `Classification` / `Regression`)
+### `1.5.707` — `TorchTabResnet` / `torch_tab_resnet` (Tabular, bases `Classification` / `Regression`)
 - **Escopo:** arquitetura ResNet tabular com blocos residuais densos, normalização e dropout
   como baseline profundo moderno para dados tabulares.
 - **Referências:**
@@ -69,7 +58,7 @@ e `References:` completas na docstring da classe.
     Recognition*. Proceedings of the IEEE/CVF Conference on Computer Vision and Pattern
     Recognition (CVPR 2016), pp. 770–778.
 
-### `1.6.0` — `TorchTabFtTransformer` / `torch_tab_fttransformer` (Tabular, bases `Classification` / `Regression`)
+### `1.6.707` — `TorchTabFtTransformer` / `torch_tab_fttransformer` (Tabular, bases `Classification` / `Regression`)
 - **Escopo:** Feature Tokenizer + Transformer para dados tabulares mistos (numéricos e
   categóricos).
 - **Referências:**
@@ -77,7 +66,7 @@ e `References:` completas na docstring da classe.
     Learning Models for Tabular Data*. Advances in Neural Information Processing Systems
     (NeurIPS 2021), 34.
 
-### `1.7.0` — `HanTranAd` / `han_tranad` (Detecção de eventos, base `Harbinger`)
+### `1.7.707` — `HanTranAd` / `han_tranad` (Detecção de eventos, base `Harbinger`)
 - **Escopo:** detector profundo de anomalias em séries temporais baseado em Transformer com
   reconstrução condicionada ao foco de erro.
 - **Referências:**
