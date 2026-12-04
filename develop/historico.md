@@ -203,3 +203,27 @@
   `harbinger` (`f850d98a`). Na auditoria do `daltoolboxdp`, foram removidos do rastreamento
   Git os artefatos `daltoolboxdp_1.3.767.tar.gz` e `daltoolboxdp.Rcheck/`, com inclusão de
   `*.tar.gz` e `*.Rcheck/` no `.gitignore`.
+
+## Aprendizado incremental (`incremental=True`) — 1.0.728 (2026-12-04)
+
+- Diagnosticada a regressão introduzida na migração de `daltoolboxdp/inst/python` (commit
+  `e038986`): as classes PyTorch passaram a reconstruir a rede do zero em toda chamada de
+  `fit()`, perdendo o aprendizado incremental que existia no código legado (inclusive em
+  consumidores adaptativos como `HcpWaypoint`).
+- Adicionado o parâmetro `incremental: bool = True` em todas as 19 classes PyTorch
+  (`AutoencE/Ed`, `AutoencDenoiseE/Ed`, `AutoencConvE/Ed`, `AutoencLstmE/Ed`,
+  `AutoencStackedE/Ed`, `AutoencVariationalE/Ed`, `AutoencAdvE/Ed`, `TorchClaMlp`,
+  `TorchRegMlp`, `TorchTsMlp`, `TsConv1D`, `TsLstm`), preservando pesos entre chamadas de
+  `fit()` quando `True` e reinicializando do zero quando `False` (com suporte a override por
+  chamada `fit(..., incremental=...)`).
+- Adicionado suporte equivalente em `SkclaGb` (`sklearn.ensemble.GradientBoostingClassifier`)
+  via `warm_start=True` e incremento de `n_estimators` a cada `fit()` incremental.
+- Adicionados 21 novos testes em `tests/test_incremental.py` cobrindo todas as 20 classes
+  treináveis e o retreinamento incremental do `HcpWaypoint`; o teste de referência congelada
+  do `HcpWaypoint` em `tests/test_quality_events.py` foi marcado com `incremental=False`
+  para manter a guarda exata sobre `events_ref.json`.
+- Criados e renderizados 5 exemplos executáveis de aprendizado incremental em `notebooks/` →
+  `examples/` (`autoencoder/23`, `classification/04`, `classification/05`, `regression/04` e
+  `timeseries/08`) e atualizados os respectivos `README.md`.
+- `ruff check .` e 78 testes em `pytest` passaram; pacote `1.0.728` construído, verificado
+  com `twine check`, enviado ao GitHub, publicado no PyPI e instalado localmente.

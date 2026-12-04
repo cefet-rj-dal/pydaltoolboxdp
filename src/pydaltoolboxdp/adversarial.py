@@ -106,6 +106,7 @@ class _AdversarialAutoencoderMixin:
         reshuffle_freq: int = 1,
         random_state: int | None = None,
         device: str | None = None,
+        incremental: bool = True,
     ) -> None:
         if int(input_size) <= 0 or int(encoding_size) <= 0:
             raise ValueError("input_size and encoding_size must be positive")
@@ -148,6 +149,7 @@ class _AdversarialAutoencoderMixin:
         self.random_state = random_state
         self.device = device or "cpu"
         self.device_ = torch.device(self.device)
+        self.incremental = bool(incremental)
         self.Q = self.P = self.D_gauss = None
         self.train_loss_: list[float] = []
         self.val_loss_: list[float] = []
@@ -276,7 +278,23 @@ class _AdversarialAutoencoderMixin:
         self.validation_strategy, self.stopping_rule = validate_training_options(
             self.validation_strategy, self.stopping_rule
         )
-        self._build_model()
+        use_incremental = (
+            self.incremental
+            if kwargs.get("incremental") is None
+            else bool(kwargs["incremental"])
+        )
+        if (
+            self.Q is None
+            or self.P is None
+            or self.D_gauss is None
+            or not use_incremental
+        ):
+            self._build_model()
+        else:
+            self.device_ = torch.device(self.device)
+            self.Q.to(self.device_)
+            self.P.to(self.device_)
+            self.D_gauss.to(self.device_)
         if float(self.learning_rate) > 0:
             if self.lr_encoder is None: self.lr_encoder = float(self.learning_rate)
             if self.lr_decoder is None: self.lr_decoder = float(self.learning_rate)

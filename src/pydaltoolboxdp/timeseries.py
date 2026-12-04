@@ -45,6 +45,7 @@ class _TorchTsMixin:
         reshuffle_freq: int,
         random_state: int | None,
         device: str | None,
+        incremental: bool = True,
     ) -> None:
         validation_strategy, stopping_rule = validate_training_options(
             validation_strategy, stopping_rule
@@ -70,10 +71,22 @@ class _TorchTsMixin:
         self.random_state = random_state
         self.device = device or "cpu"
         self.device_ = torch.device(self.device)
+        self.incremental = bool(incremental)
         self.network: nn.Module | None = None
         self.train_loss_: list[float] = []
         self.val_loss_: list[float] = []
         self.epochs_done_ = 0
+        self._fit_incremental: bool | None = None
+        self._fit_epochs: int | None = None
+
+    def fit(self, x, y, **kwargs):
+        self._fit_incremental = kwargs.get("incremental")
+        self._fit_epochs = kwargs.get("epochs")
+        try:
+            return super().fit(x, y, **kwargs)
+        finally:
+            self._fit_incremental = None
+            self._fit_epochs = None
 
     def _seed(self) -> None:
         if self.random_state is not None:
@@ -142,16 +155,26 @@ class _TorchTsMixin:
             raise ValueError(
                 f"expected {self.input_size} lagged inputs, received {values.shape[1]}"
             )
-        self._seed()
-        self.device_ = torch.device(self.device)
-        self.network = self._build_network(values.shape[1]).float().to(self.device_)
+        use_incremental = (
+            self.incremental
+            if self._fit_incremental is None
+            else bool(self._fit_incremental)
+        )
+        run_epochs = self.epochs if self._fit_epochs is None else int(self._fit_epochs)
+        if self.network is None or not use_incremental:
+            self._seed()
+            self.device_ = torch.device(self.device)
+            self.network = self._build_network(values.shape[1]).float().to(self.device_)
+        else:
+            self.device_ = torch.device(self.device)
+            self.network.to(self.device_)
         self.model = self.network
         features = self._reshape_features(values)
         targets = torch.from_numpy(np.array(y, dtype=np.float32, copy=True).reshape(-1, 1))
         optimizer = torch.optim.Adam(self.network.parameters(), lr=self.learning_rate)
         config = TrainingConfig(
             batch_size=self.batch_size,
-            epochs=self.epochs,
+            epochs=run_epochs,
             learning_rate=self.learning_rate,
             validation_strategy=self.validation_strategy,
             stopping_rule=self.stopping_rule,
@@ -180,7 +203,7 @@ class _TorchTsMixin:
                 features, targets, shuffle=self._shuffle_without_validation
             )
 
-        for epoch in range(self.epochs):
+        for epoch in range(run_epochs):
             self.epochs_done_ += 1
             if self.validation_strategy == "dynamic" and (
                 epoch == 0 or self.epochs_done_ % self.reshuffle_freq == 0
@@ -273,6 +296,7 @@ class TorchTsMlp(_TorchTsMixin, TsRegSW):
         reshuffle_freq: int = 1,
         random_state: int | None = None,
         device: str | None = None,
+        incremental: bool = True,
     ) -> None:
         TsRegSW.__init__(self, preprocess, input_size, input_map)
         self.hidden_sizes = int_list(hidden_sizes)
@@ -288,7 +312,7 @@ class TorchTsMlp(_TorchTsMixin, TsRegSW):
             val_ratio=val_ratio, batch_size=batch_size, patience=patience,
             min_delta=min_delta, sma_window=sma_window, ema_alpha=ema_alpha,
             test_window=test_window, p_value=p_value, reshuffle_freq=reshuffle_freq,
-            random_state=random_state, device=device,
+            random_state=random_state, device=device, incremental=incremental,
         )
 
     def _build_network(self, input_size: int) -> nn.Module:
@@ -362,6 +386,7 @@ class TsConv1D(_TorchTsMixin, TsRegSW):
         sma_window: int = 30, ema_alpha: float = 0.2, test_window: int = 30,
         p_value: float = 0.05, reshuffle_freq: int = 1,
         random_state: int | None = None, device: str | None = None,
+        incremental: bool = True,
     ) -> None:
         TsRegSW.__init__(self, preprocess, input_size, input_map)
         if int(in_channels) <= 0:
@@ -388,7 +413,7 @@ class TsConv1D(_TorchTsMixin, TsRegSW):
             val_ratio=val_ratio, batch_size=batch_size, patience=patience,
             min_delta=min_delta, sma_window=sma_window, ema_alpha=ema_alpha,
             test_window=test_window, p_value=p_value, reshuffle_freq=reshuffle_freq,
-            random_state=random_state, device=device,
+            random_state=random_state, device=device, incremental=incremental,
         )
 
     def _shape(self, input_size: int) -> tuple[int, int]:
@@ -467,6 +492,7 @@ class TsLstm(_TorchTsMixin, TsRegSW):
         sma_window: int = 30, ema_alpha: float = 0.2, test_window: int = 30,
         p_value: float = 0.05, reshuffle_freq: int = 1,
         random_state: int | None = None, device: str | None = None,
+        incremental: bool = True,
     ) -> None:
         TsRegSW.__init__(self, preprocess, input_size, input_map)
         self.hidden_size = None if hidden_size is None else int(hidden_size)
@@ -483,7 +509,7 @@ class TsLstm(_TorchTsMixin, TsRegSW):
             val_ratio=val_ratio, batch_size=batch_size, patience=patience,
             min_delta=min_delta, sma_window=sma_window, ema_alpha=ema_alpha,
             test_window=test_window, p_value=p_value, reshuffle_freq=reshuffle_freq,
-            random_state=random_state, device=device,
+            random_state=random_state, device=device, incremental=incremental,
         )
 
     def _shape(self, input_size: int) -> tuple[int, int]:

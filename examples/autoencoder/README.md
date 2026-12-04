@@ -18,3 +18,4 @@ Deep ++ autoencoders follow the transformation contracts from `pydaltoolbox`.
 - [17 — adversarial encoder-decoder](17-autoenc-adv-ed.md): reconstruct adversarial codes.
 - [21 — static validation with patience](21-autoenc-ed-static-patience.md): stop on a fixed validation tail.
 - [22 — dynamic validation with patience](22-autoenc-ed-dynamic-patience.md): stop on reshuffled validation partitions.
+- [23 — incremental learning](23-autoenc-ed-incremental.md): continue training across sequential batches (`incremental=True` vs `False`).

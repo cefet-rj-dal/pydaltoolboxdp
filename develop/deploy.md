@@ -31,6 +31,12 @@ Nenhuma publicação ocorre sem autorização explícita do Eduardo.
   obsoleta sobre `ruptures` no `README.md`; `ruff`, 57 testes, paridade R↔Python com
   `harbinger 2.2.767` / `pyharbinger 0.17.0` e `twine check` passaram antes do upload
   autorizado ao PyPI em 2026-11-29.
+- `1.0.728` — restaura e parametriza aprendizado incremental (`incremental=True` por padrão;
+  `incremental=False` reinicializa do zero) nas 19 classes PyTorch e no `SkclaGb`
+  (`GradientBoostingClassifier` com `warm_start=True` e incremento de `n_estimators`),
+  adiciona 21 testes unitários em `tests/test_incremental.py` e 5 exemplos executáveis de
+  aprendizado incremental; `ruff`, 78 testes e `twine check` validados antes do upload
+  autorizado ao PyPI em 2026-12-04.
 
 Checklist por release:
 

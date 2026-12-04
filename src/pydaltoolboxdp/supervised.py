@@ -59,6 +59,7 @@ class SkclaGb(SklearnClassification):
         min_samples_leaf: int = 1,
         loss: str = "log_loss",
         random_state: int | None = None,
+        incremental: bool = True,
     ) -> None:
         super().__init__(attribute, slevels)
         self.n_estimators = int(n_estimators)
@@ -69,6 +70,8 @@ class SkclaGb(SklearnClassification):
         self.min_samples_leaf = int(min_samples_leaf)
         self.loss = str(loss)
         self.random_state = random_state
+        self.incremental = bool(incremental)
+        self.model = None
 
     def _make_model(self) -> GradientBoostingClassifier:
         return GradientBoostingClassifier(
@@ -80,7 +83,38 @@ class SkclaGb(SklearnClassification):
             min_samples_leaf=self.min_samples_leaf,
             loss=self.loss,
             random_state=self.random_state,
+            warm_start=self.incremental,
         )
+
+    def fit(self, data, **kwargs) -> SkclaGb:
+        use_incremental = (
+            self.incremental
+            if kwargs.get("incremental") is None
+            else bool(kwargs["incremental"])
+        )
+        step_estimators = int(
+            self.n_estimators
+            if kwargs.get("n_estimators") is None
+            else kwargs["n_estimators"]
+        )
+        if step_estimators <= 0:
+            raise ValueError("n_estimators must be positive")
+        frame = self._prepare_classification_data(data)
+        features = frame[self.x]
+        target = frame[self.attribute].astype(object)
+        if (
+            self.model is None
+            or not use_incremental
+            or not hasattr(self.model, "estimators_")
+        ):
+            self.model = self._make_model()
+            self.model.n_estimators = step_estimators
+            self.model.warm_start = bool(use_incremental)
+        else:
+            self.model.warm_start = True
+            self.model.n_estimators = len(self.model.estimators_) + step_estimators
+        self.model.fit(features, target)
+        return self
 
 
 def _normalization(kind: str, size: int) -> nn.Module | None:
@@ -180,6 +214,7 @@ class _TorchMlpMixin:
         reshuffle_freq: int,
         random_state: int | None,
         device: str | None,
+        incremental: bool = True,
     ) -> None:
         validation_strategy, stopping_rule = validate_training_options(
             validation_strategy, stopping_rule
@@ -220,6 +255,7 @@ class _TorchMlpMixin:
         self.random_state = random_state
         self.device = device or "cpu"
         self.device_ = torch.device(self.device)
+        self.incremental = bool(incremental)
         self.model: _MlpNetwork | None = None
         self.network: _MlpNetwork | None = None
         self.train_loss_: list[float] = []
@@ -284,8 +320,23 @@ class _TorchMlpMixin:
                 losses.append(float(loss.item()))
         return float(np.mean(losses)) if losses else 0.0
 
-    def _train(self, features: torch.Tensor, targets: torch.Tensor, criterion) -> None:
-        self._build_model()
+    def _train(
+        self,
+        features: torch.Tensor,
+        targets: torch.Tensor,
+        criterion,
+        *,
+        incremental: bool | None = None,
+        epochs: int | None = None,
+    ) -> None:
+        use_incremental = self.incremental if incremental is None else bool(incremental)
+        run_epochs = self.epochs if epochs is None else int(epochs)
+        if self.model is None or not use_incremental:
+            self._build_model()
+        else:
+            self.device_ = torch.device(self.device)
+            self.model.to(self.device_)
+            self.network = self.model
         optimizer = torch.optim.Adam(
             self.model.parameters(),
             lr=self.learning_rate,
@@ -293,7 +344,7 @@ class _TorchMlpMixin:
         )
         config = TrainingConfig(
             batch_size=self.batch_size,
-            epochs=self.epochs,
+            epochs=run_epochs,
             learning_rate=self.learning_rate,
             validation_strategy=self.validation_strategy,
             stopping_rule=self.stopping_rule,
@@ -320,7 +371,7 @@ class _TorchMlpMixin:
         elif self.validation_strategy == "static":
             train_loader = self._loader(features, targets, shuffle=True)
 
-        for epoch in range(self.epochs):
+        for epoch in range(run_epochs):
             self.epochs_done_ += 1
             if self.validation_strategy == "dynamic" and (
                 epoch == 0 or self.epochs_done_ % self.reshuffle_freq == 0
@@ -407,6 +458,7 @@ class TorchClaMlp(_TorchMlpMixin, Classification):
         reshuffle_freq: int = 1,
         random_state: int | None = None,
         device: str | None = None,
+        incremental: bool = True,
     ) -> None:
         Classification.__init__(self, attribute, slevels)
         class_count = len(self.slevels) if num_classes is None else int(num_classes)
@@ -424,6 +476,7 @@ class TorchClaMlp(_TorchMlpMixin, Classification):
             min_delta=min_delta, sma_window=sma_window, ema_alpha=ema_alpha,
             test_window=test_window, p_value=p_value, weight_decay=weight_decay,
             reshuffle_freq=reshuffle_freq, random_state=random_state, device=device,
+            incremental=incremental,
         )
 
     def fit(self, data, **kwargs) -> TorchClaMlp:
@@ -440,7 +493,13 @@ class TorchClaMlp(_TorchMlpMixin, Classification):
             [mapping[value] for value in frame[self.attribute].astype(object)],
             dtype=torch.long,
         )
-        self._train(features, targets, nn.CrossEntropyLoss())
+        self._train(
+            features,
+            targets,
+            nn.CrossEntropyLoss(),
+            incremental=kwargs.get("incremental"),
+            epochs=kwargs.get("epochs"),
+        )
         return self
 
     def predict(self, data, **kwargs) -> pd.DataFrame:
@@ -493,6 +552,7 @@ class TorchRegMlp(_TorchMlpMixin, Regression):
         reshuffle_freq: int = 1,
         random_state: int | None = None,
         device: str | None = None,
+        incremental: bool = True,
     ) -> None:
         Regression.__init__(self, attribute)
         self._initialize_mlp(
@@ -505,7 +565,7 @@ class TorchRegMlp(_TorchMlpMixin, Regression):
             patience=patience, min_delta=min_delta, sma_window=sma_window,
             ema_alpha=ema_alpha, test_window=test_window, p_value=p_value,
             weight_decay=0.0, reshuffle_freq=reshuffle_freq,
-            random_state=random_state, device=device,
+            random_state=random_state, device=device, incremental=incremental,
         )
 
     def fit(self, data, **kwargs) -> TorchRegMlp:
@@ -526,7 +586,13 @@ class TorchRegMlp(_TorchMlpMixin, Regression):
         targets = torch.from_numpy(
             frame[self.attribute].to_numpy(dtype=np.float32, copy=True).reshape(-1, 1)
         )
-        self._train(features, targets, nn.MSELoss())
+        self._train(
+            features,
+            targets,
+            nn.MSELoss(),
+            incremental=kwargs.get("incremental"),
+            epochs=kwargs.get("epochs"),
+        )
         return self
 
     def predict(self, data, **kwargs) -> np.ndarray:

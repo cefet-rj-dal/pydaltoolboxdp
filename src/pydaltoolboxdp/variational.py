@@ -103,6 +103,7 @@ class _VariationalAutoencoderMixin:
         reshuffle_freq: int = 1,
         random_state: int | None = None,
         device: str | None = None,
+        incremental: bool = True,
     ) -> None:
         if int(input_size) <= 0 or int(encoding_size) <= 0:
             raise ValueError("input_size and encoding_size must be positive")
@@ -144,6 +145,7 @@ class _VariationalAutoencoderMixin:
         self.random_state = random_state
         self.device = device or "cpu"
         self.device_ = torch.device(self.device)
+        self.incremental = bool(incremental)
         self.model = None
         self.train_loss_: list[float] = []
         self.val_loss_: list[float] = []
@@ -235,8 +237,17 @@ class _VariationalAutoencoderMixin:
         self.validation_strategy, self.stopping_rule = validate_training_options(
             self.validation_strategy, self.stopping_rule
         )
+        use_incremental = (
+            self.incremental
+            if kwargs.get("incremental") is None
+            else bool(kwargs["incremental"])
+        )
         array = self._array(data)
-        self._build_model()
+        if self.model is None or not use_incremental:
+            self._build_model()
+        else:
+            self.device_ = torch.device(self.device)
+            self.model.to(self.device_)
         optimizer = torch.optim.Adam(self.model.parameters(), lr=float(self.learning_rate))
         config = TrainingConfig(
             batch_size=int(self.batch_size), epochs=int(self.epochs),

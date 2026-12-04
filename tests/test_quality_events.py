@@ -55,6 +55,7 @@ def test_hcp_waypoint_frozen_quality_reference():
         epochs=2,
         batch_size=8,
         random_state=311,
+        incremental=False,
     ).fit(_series())
     detection = detector.detect(_series())
 

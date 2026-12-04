@@ -89,6 +89,7 @@ class _StackedAutoencoderMixin:
         reshuffle_freq: int = 1,
         random_state: int | None = None,
         device: str | None = None,
+        incremental: bool = True,
     ) -> None:
         if int(input_size) <= 0 or int(encoding_size) <= 0:
             raise ValueError("input_size and encoding_size must be positive")
@@ -135,6 +136,7 @@ class _StackedAutoencoderMixin:
         self.random_state = random_state
         self.device = device or "cpu"
         self.device_ = torch.device(self.device)
+        self.incremental = bool(incremental)
 
         self.stack: list[_StackUnit] = []
         self.train_loss_: list[float] = []
@@ -310,8 +312,18 @@ class _StackedAutoencoderMixin:
             self.validation_strategy, self.stopping_rule
         )
 
+        use_incremental = (
+            self.incremental
+            if kwargs.get("incremental") is None
+            else bool(kwargs["incremental"])
+        )
         current = self._array(data)
-        self._build_stack()
+        if not self.stack or not use_incremental:
+            self._build_stack()
+        else:
+            self.device_ = torch.device(self.device)
+            for unit in self.stack:
+                unit.to(self.device_)
         config = TrainingConfig(
             batch_size=int(self.batch_size),
             epochs=int(self.epochs),
