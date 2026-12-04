@@ -204,7 +204,7 @@
   Git os artefatos `daltoolboxdp_1.3.767.tar.gz` e `daltoolboxdp.Rcheck/`, com inclusão de
   `*.tar.gz` e `*.Rcheck/` no `.gitignore`.
 
-## Aprendizado incremental (`incremental=True`) — 1.0.728 (2026-12-04)
+## Aprendizado incremental (`incremental=True`) — 1.0.737 (2026-12-04)
 
 - Diagnosticada a regressão introduzida na migração de `daltoolboxdp/inst/python` (commit
   `e038986`): as classes PyTorch passaram a reconstruir a rede do zero em toda chamada de
@@ -225,5 +225,5 @@
 - Criados e renderizados 5 exemplos executáveis de aprendizado incremental em `notebooks/` →
   `examples/` (`autoencoder/23`, `classification/04`, `classification/05`, `regression/04` e
   `timeseries/08`) e atualizados os respectivos `README.md`.
-- `ruff check .` e 78 testes em `pytest` passaram; pacote `1.0.728` construído, verificado
+- `ruff check .` e 78 testes em `pytest` passaram; pacote `1.0.737` construído, verificado
   com `twine check`, enviado ao GitHub, publicado no PyPI e instalado localmente.
