@@ -391,3 +391,31 @@
   `daltoolboxdp/develop/parity/tranad_reticulate.R` exato a `1e-7` e `R CMD check --no-manual` OK.
 - `python -m build`, `twine check` e smoke test da wheel `1.7.707` em venv CPU limpo validados;
   publicada no PyPI e integrada ao `main` de ambos os repositórios com autorização explícita.
+
+## Fechamento operacional e pré-CRAN — CI, matriz e `--as-cran` (2026-12-05)
+
+- **CI CPU-only (`pydaltoolboxdp`):** criado `.github/workflows/ci.yml` (commit `ecbc265`),
+  executando `ruff check .`, `pytest`, `python -m build`, `twine check dist/*` e smoke test da
+  wheel em venv limpo, na matriz Python 3.10–3.13. PyTorch instalado do índice CPU
+  (`download.pytorch.org/whl/cpu`) e `CUDA_VISIBLE_DEVICES=""`, sem exigir CUDA. YAML validado;
+  `ruff` e 111 testes verdes no ambiente local.
+- **Matriz de compatibilidade (`daltoolboxdp`):** `README.Rmd` atualizado e `README.md`
+  regenerado (commit `1376b9e`) refletindo o pareamento 0.5.x → `pydaltoolboxdp 1.7.707` ↔
+  `daltoolboxdp 1.10.717`, com os 7 modelos pós-`1.0.0` e `incremental = TRUE` documentado, além
+  das descrições de exemplos atualizadas.
+- **Padrão de instalação `pak`:** substituído `library(devtools)` + `devtools::install_github`
+  por `# install.packages("pak")` + `pak::pak("cefet-rj-dal/<pkg>")` nos READMEs, e
+  `devtools::install(...)` por `pak::local_install(dependencies = TRUE)` nos `package.R`, nos 5
+  pacotes R (daltoolbox `eab6f06`, harbinger `0428ce2b`, tspredit `5df326c`, heimdall `b6653f4`,
+  daltoolboxdp `0ad29b4`). Integrados em `origin` com autorização explícita.
+- **Verificação `--as-cran` dos 5 pacotes R (R 4.5.0, Windows, vignettes no `heimdall`):** todos
+  com status OK, sem ERROR nem WARNING. NOTEs residuais apenas de `incoming feasibility` /
+  `Days since last update` (prazo de submissão ao CRAN, irrelevante) e, nos pacotes checados
+  antes do ajuste de ambiente, `V8 unavailable`.
+- **Correções de NOTE:** no `tspredit`, URL do Ipeadata `http://www.ipeadata.gov.br` →
+  `https://www.ipeadata.gov.br/` na fonte roxygen (`R/tspredbench.R`) e nos `.Rd`
+  (`ipeadata.d`, `ipeadata.m`), commit `d46d286` em `origin`. Instalado `V8` 8.3.0 no ambiente R
+  local (engine 14.6.202.33), eliminando o NOTE de renderização de matemática: o `heimdall`,
+  checado após a instalação, já passou sem esse NOTE.
+- **Sem publicação:** nenhuma release ou upload ao PyPI nesta sessão; apenas commits documentais
+  e de CI integrados ao `main`.

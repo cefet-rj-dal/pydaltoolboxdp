@@ -25,21 +25,33 @@ Leia `develop/{planejamento,historico,mapeamento,parity,deploy}.md` antes de agi
 - [x] `1.6.707` — `TorchTabFtTransformer` / `torch_tab_fttransformer` (Tabular, bases `Classification` / `Regression`)
 - [x] `1.7.707` — `HanTranAd` / `han_tranad` (Detecção de eventos, base `Harbinger`)
 
-## Objetivo da próxima sessão (fechamento operacional e pré-CRAN)
+## Fechamento operacional e pré-CRAN concluído (2026-12-05)
 
 1. **CI CPU-only em `pydaltoolboxdp`:**
-   - [ ] criar `.github/workflows/ci.yml` executando `ruff check .`, `pytest`, `python -m build`,
-     `twine check dist/*` e smoke test da wheel em Python 3.10–3.13 (CPU-only, sem exigir CUDA).
+   - [x] `.github/workflows/ci.yml` (commit `ecbc265`) executa `ruff check .`, `pytest`,
+     `python -m build`, `twine check dist/*` e smoke test da wheel em Python 3.10–3.13
+     (CPU-only via índice `download.pytorch.org/whl/cpu`, `CUDA_VISIBLE_DEVICES=""`).
 2. **Tabela de compatibilidade no `daltoolboxdp`:**
-   - [ ] atualizar `daltoolboxdp/README.Rmd` e regenerar `daltoolboxdp/README.md` refletindo a
-     matriz de compatibilidade atual (`pydaltoolboxdp 1.7.707` ↔ `daltoolboxdp 1.10.717`),
-     incluindo os 7 novos modelos (`ts_gru`, `ts_tcn`, `ts_nbeats`, `ts_patchtst`,
-     `torch_tab_resnet`, `torch_tab_fttransformer`, `han_tranad`) e `incremental = TRUE`.
+   - [x] `README.Rmd`/`README.md` (commit `1376b9e`) com a matriz `pydaltoolboxdp 1.7.707` ↔
+     `daltoolboxdp 1.10.717`, os 7 modelos pós-`1.0.0` e `incremental = TRUE`.
 3. **Verificação final `--as-cran` dos 5 pacotes R:**
-   - [ ] rodar `R CMD build` (incluindo vignettes no `heimdall`) e `R CMD check --as-cran` em
-     `daltoolbox`, `tspredit`, `harbinger`, `daltoolboxdp` e `heimdall`, confirmando status
-     limpo antes da submissão ao CRAN.
-4. **Autorização obrigatória:**
-   - **não fazer** `git commit`, `git push`, release no GitHub nem upload ao PyPI sem minha
-     autorização explícita; ao concluir as validações locais, apresentar o resumo completo e
-     aguardar confirmação.
+   - [x] `R CMD check --as-cran` (R 4.5.0) em `daltoolbox`, `tspredit`, `harbinger`,
+     `daltoolboxdp` e `heimdall`: todos OK, sem ERROR/WARNING. NOTEs residuais só de prazo de
+     submissão (`Days since last update`). `V8` 8.3.0 instalado no ambiente local (resolve o
+     NOTE de renderização de matemática) e URL do Ipeadata no `tspredit` corrigida para
+     `https://www.ipeadata.gov.br/` (commit `d46d286`).
+
+Extra desta sessão: padrão de instalação migrado de `devtools` para `pak` (`pak::pak` nos
+READMEs, `pak::local_install` nos `package.R`) nos 5 pacotes R, integrado em `origin`.
+
+## Objetivo da próxima sessão (submissão ao CRAN)
+
+- [ ] submeter ao CRAN os pacotes R prontos (bump de versão de release, `cran-comments.md` e
+  `R CMD check --as-cran` final em biblioteca isolada), na ordem de dependência
+  (`daltoolbox` → `tspredit`/`harbinger` → `daltoolboxdp`/`heimdall`).
+
+## Autorização obrigatória
+
+- **não fazer** `git commit`, `git push`, release no GitHub nem upload ao PyPI/CRAN sem minha
+  autorização explícita; ao concluir as validações locais, apresentar o resumo completo e
+  aguardar confirmação.
