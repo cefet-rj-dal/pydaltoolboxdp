@@ -35,9 +35,11 @@ JSON references live here (Python repo); the reticulate gates live in the **R re
 | Time series (MLP/Conv1D/LSTM) | `timeseries_ref.json` | `daltoolboxdp/.../timeseries_reticulate.R` | `test_quality_timeseries.py` |
 | Deep detectors (HAN/Waypoint) | `events_ref.json` | `events_reticulate.R` (here) | `test_quality_events.py` |
 
-> Open convention question (uniformization §6.3): the reticulate gates are split across the two
-> repos. The gate needs the installed R package, so it may stay in `daltoolboxdp`; but `events`
-> sits here. Pick one side and document it.
+> **Convention (Phase C2):** JSON references live here (Python repo, R-free at test time).
+> Reticulate bridge gates for `daltoolboxdp` classes live in the R repo
+> `daltoolboxdp/develop/parity/` because they exercise the installed R package; the sole
+> exception `events_reticulate.R` lives here because `han_autoencoder`/`hcp_waypoint` R
+> contracts belong to `harbinger` (cross-repo orchestration over `pydaltoolboxdp` autoencoders).
 
 ## Regenerate a reference / run a gate
 

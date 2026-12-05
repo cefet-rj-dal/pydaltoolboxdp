@@ -34,6 +34,12 @@ reduções podem variar. Toda tolerância deve vir acompanhada de evidência.
 
 ## Matriz atual
 
+**Legenda de veredictos compartilhada** (padrão dos ports DAL, ver
+`../../pydaltoolbox/develop/parity-uniformizacao.md`): **bridge-exact** (Perfil D:
+bit-a-bit `0.0` ou `≤1e-7` sobre a ponte reticulate) · **exact** (`≤1e-7` legado→nova) ·
+**✨** (classe nativa sem contraparte legada no Gate 1) · **🐞** (defeito corrigido nos dois
+lados).
+
 | Componente | Gate 1 | Gate 2 | Gate 3 | Guarda |
 |---|---|---|---|---|
 | `autoenc_e` → `AutoencE` | exato (`1e-7`) | exato (`1e-7`) | forma, finitude e seed | `test_autoencoder.py`, `test_quality_dense.py` |
