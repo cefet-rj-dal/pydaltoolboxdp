@@ -26,6 +26,7 @@ from pydaltoolboxdp import (
     SkclaGb,
     TorchClaMlp,
     TorchRegMlp,
+    TorchTabFtTransformer,
     TorchTabResnet,
     TorchTsMlp,
     TsConv1D,
@@ -285,6 +286,56 @@ def test_torch_tab_resnet_incremental_and_reset():
         epochs=2,
         batch_size=8,
         random_state=29,
+    )
+    assert reg.incremental is True
+    reg.fit(reg_frame)
+    first_reg = reg.model
+    reg.fit(reg_frame, epochs=2)
+    assert reg.model is first_reg
+    reg.fit(reg_frame, epochs=2, incremental=False)
+    assert reg.model is not first_reg
+
+
+def test_torch_tab_fttransformer_incremental_and_reset():
+    cla_frame = _classification_frame()
+    cla_frame["bucket"] = np.where(cla_frame["x1"] > 0, "high", "low")
+    cla = TorchTabFtTransformer(
+        attribute="target",
+        slevels=["A", "B", "C"],
+        d_token=8,
+        nhead=2,
+        num_layers=1,
+        dim_feedforward=16,
+        dropout=0.0,
+        epochs=2,
+        batch_size=10,
+        random_state=31,
+    )
+    assert cla.incremental is True
+    cla.fit(cla_frame)
+    first_net = cla.model
+    before = _snapshot_weights(cla)
+    cla.fit(cla_frame, epochs=0)
+    assert cla.model is first_net
+    for a, b in zip(before, _snapshot_weights(cla)):
+        np.testing.assert_allclose(a, b, atol=0.0)
+    cla.fit(cla_frame, epochs=2)
+    assert cla.model is first_net
+    cla.fit(cla_frame, epochs=2, incremental=False)
+    assert cla.model is not first_net
+
+    reg_frame = _regression_frame()
+    reg_frame["bucket"] = np.where(reg_frame["x1"] > 0, "high", "low")
+    reg = TorchTabFtTransformer(
+        attribute="y",
+        d_token=8,
+        nhead=2,
+        num_layers=1,
+        dim_feedforward=16,
+        dropout=0.0,
+        epochs=2,
+        batch_size=8,
+        random_state=37,
     )
     assert reg.incremental is True
     reg.fit(reg_frame)

@@ -342,3 +342,28 @@
   `R CMD check --no-manual` OK.
 - `python -m build`, `twine check` e smoke test da wheel `1.5.707` em venv CPU limpo validados;
   publicada no PyPI e integrada ao `main` de ambos os repositórios com autorização explícita.
+
+## Tabular FT-Transformer (`TorchTabFtTransformer` / `torch_tab_fttransformer`) — 1.6.707 (2026-12-05)
+
+- Implementada a classe `TorchTabFtTransformer` (com `_FeatureTokenizer` para atributos
+  numéricos e categóricos + token `[CLS]`, encoder Transformer pre-norm e cabeça de predição,
+  despachando para `Classification` quando `slevels` é informado e `Regression` quando
+  `slevels=None`, com mapeamento seguro de categorias inéditas para índice `0`) em
+  `src/pydaltoolboxdp/supervised.py` e exportada em `src/pydaltoolboxdp/__init__.py`, com CPU
+  por padrão, `random_state`, validação/early stopping, aprendizado incremental
+  (`incremental=True` por padrão) e docstring completa com teoria, `References:` (Gorishniy et
+  al. 2021; Vaswani et al. 2017; Paszke et al. 2019) e `Porting:`.
+- Adicionados testes de contrato `Classification`/`Regression` com dados mistos (numéricos +
+  categóricos), categorias inéditas na inferência, contagem exata de tokens (`1 + n_num +
+  n_cat`), reprodutibilidade (`seed`), validação de hiperparâmetros e aprendizado incremental em
+  `tests/test_supervised.py` e `tests/test_incremental.py`; `ruff check .` e 107 testes em
+  `pytest` passaram.
+- Criados e renderizados os exemplos Python `notebooks/classification/07-torch-tab-fttransformer.md`
+  e `notebooks/regression/06-torch-tab-fttransformer.md` (e respectivos `README.md`) sob `examples/`.
+- Implementado o adaptador S3 fino `torch_tab_fttransformer` em `daltoolboxdp` (`1.9.707`,
+  requerendo `pydaltoolboxdp>=1.6.707`), com `man/torch_tab_fttransformer.Rd`, `NAMESPACE`,
+  testes incrementais em `tests/testthat/test-incremental.R` (38/38 PASS), exemplos R de
+  classificação e regressão, gate `daltoolboxdp/develop/parity/supervised_reticulate.R` exato a
+  `1e-7` e `R CMD check --no-manual` OK.
+- `python -m build`, `twine check` e smoke test da wheel `1.6.707` em venv CPU limpo validados;
+  publicada no PyPI e integrada ao `main` de ambos os repositórios com autorização explícita.

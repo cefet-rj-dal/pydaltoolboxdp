@@ -62,6 +62,11 @@ Nenhuma publicação ocorre sem autorização explícita do Eduardo.
   `ruff`, 103 testes em `pytest`, gate `reticulate` exato a `1e-7`, `R CMD check
   --no-manual` OK, `twine check` e smoke test da wheel em venv CPU limpo validados antes
   do upload autorizado ao PyPI em 2026-12-05.
+- `1.6.707` — adiciona `TorchTabFtTransformer` (FT-Transformer para dados tabulares mistos
+  em classificação e regressão com `incremental=True` por padrão), pareada com
+  `daltoolboxdp 1.9.707` (`torch_tab_fttransformer`); `ruff`, 107 testes em `pytest`, gate
+  `reticulate` exato a `1e-7`, `R CMD check --no-manual` OK, `twine check` e smoke test da
+  wheel em venv CPU limpo validados antes do upload autorizado ao PyPI em 2026-12-05.
 
 Checklist por release:
 

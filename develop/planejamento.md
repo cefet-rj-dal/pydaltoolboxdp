@@ -21,14 +21,6 @@ Boeing (`1.1.707`, `1.2.707`, ...), nasce em `pydaltoolboxdp` com adaptador fino
 incremental (`incremental=True` quando aplicável), exemplos alinhados R↔Python, gate
 `reticulate` a `1e-7` e `References:` completas na docstring da classe.
 
-### `1.6.707` — `TorchTabFtTransformer` / `torch_tab_fttransformer` (Tabular, bases `Classification` / `Regression`)
-- **Escopo:** Feature Tokenizer + Transformer para dados tabulares mistos (numéricos e
-  categóricos).
-- **Referências:**
-  - Gorishniy, Y., Rubachev, I., Khrulkov, V., & Babenko, A. (2021). *Revisiting Deep
-    Learning Models for Tabular Data*. Advances in Neural Information Processing Systems
-    (NeurIPS 2021), 34.
-
 ### `1.7.707` — `HanTranAd` / `han_tranad` (Detecção de eventos, base `Harbinger`)
 - **Escopo:** detector profundo de anomalias em séries temporais baseado em Transformer com
   reconstrução condicionada ao foco de erro.

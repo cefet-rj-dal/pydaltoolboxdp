@@ -26,7 +26,7 @@ from ._training import (
     validate_training_options,
 )
 
-__all__ = ["SkclaGb", "TorchClaMlp", "TorchRegMlp", "TorchTabResnet"]
+__all__ = ["SkclaGb", "TorchClaMlp", "TorchRegMlp", "TorchTabFtTransformer", "TorchTabResnet"]
 
 
 class SkclaGb(SklearnClassification):
@@ -992,3 +992,537 @@ class _TorchRegTabResnet(TorchTabResnet, Regression):
         self.model.eval()
         with torch.no_grad():
             return self.model(features).squeeze(-1).cpu().numpy()
+
+
+class _FeatureTokenizer(nn.Module):
+    def __init__(self, n_num: int, cat_cardinalities: list[int], d_token: int) -> None:
+        super().__init__()
+        self.n_num = int(n_num)
+        self.cat_cardinalities = [int(card) for card in cat_cardinalities]
+        self.d_token = int(d_token)
+        self.cls_token = nn.Parameter(torch.randn(1, 1, self.d_token) * 0.02)
+        if self.n_num > 0:
+            self.num_weight = nn.Parameter(torch.randn(self.n_num, self.d_token) * 0.02)
+            self.num_bias = nn.Parameter(torch.zeros(self.n_num, self.d_token))
+        else:
+            self.register_parameter("num_weight", None)
+            self.register_parameter("num_bias", None)
+        self.cat_embeddings = nn.ModuleList(
+            [nn.Embedding(card + 1, self.d_token) for card in self.cat_cardinalities]
+        )
+
+    def forward(self, x_num: torch.Tensor, x_cat: torch.Tensor) -> torch.Tensor:
+        batch_size = x_num.shape[0]
+        tokens = [self.cls_token.expand(batch_size, -1, -1)]
+        if self.n_num > 0:
+            num_tokens = x_num.unsqueeze(-1) * self.num_weight.unsqueeze(0) + self.num_bias.unsqueeze(0)
+            tokens.append(num_tokens)
+        if self.cat_embeddings:
+            cat_tokens = torch.stack(
+                [emb(x_cat[:, idx]) for idx, emb in enumerate(self.cat_embeddings)],
+                dim=1,
+            )
+            tokens.append(cat_tokens)
+        return torch.cat(tokens, dim=1)
+
+
+class _FtTransformerNetwork(nn.Module):
+    def __init__(
+        self,
+        n_num: int,
+        cat_cardinalities: list[int],
+        d_token: int,
+        nhead: int,
+        num_layers: int,
+        dim_feedforward: int,
+        output_size: int,
+        *,
+        dropout: float,
+        activation_name: str,
+        output_activation: str,
+        negative_slope: float,
+    ) -> None:
+        super().__init__()
+        self.tokenizer = _FeatureTokenizer(n_num, cat_cardinalities, d_token)
+        self.num_tokens = 1 + int(n_num) + len(cat_cardinalities)
+        encoder_layer = nn.TransformerEncoderLayer(
+            d_model=int(d_token),
+            nhead=int(nhead),
+            dim_feedforward=int(dim_feedforward),
+            dropout=float(dropout),
+            activation=activation_name,
+            batch_first=True,
+            norm_first=True,
+        )
+        self.encoder = nn.TransformerEncoder(
+            encoder_layer,
+            num_layers=int(num_layers),
+            enable_nested_tensor=False,
+        )
+        head_layers: list[nn.Module] = [
+            nn.LayerNorm(int(d_token)),
+            activation(activation_name, negative_slope),
+            nn.Linear(int(d_token), int(output_size)),
+        ]
+        if output_activation.lower() not in {"none", "identity"}:
+            head_layers.append(activation(output_activation, negative_slope))
+        self.head = nn.Sequential(*head_layers)
+
+    def forward(self, x_num: torch.Tensor, x_cat: torch.Tensor) -> torch.Tensor:
+        tokens = self.tokenizer(x_num, x_cat)
+        encoded = self.encoder(tokens)
+        return self.head(encoded[:, 0, :])
+
+
+class TorchTabFtTransformer(_TorchMlpMixin):
+    """Feature Tokenizer + Transformer (FT-Transformer) for tabular data.
+
+    Tokenizes each numerical feature via a learned per-feature affine
+    projection and each categorical feature via a lookup embedding table (with
+    index 0 reserved for unseen categories), prepends a learnable ``[CLS]``
+    token, processes the token sequence through a pre-norm Transformer encoder,
+    and predicts from the ``[CLS]`` representation. When ``slevels`` is
+    provided, specializes ``pydaltoolbox.Classification``; when ``slevels`` is
+    ``None``, specializes ``pydaltoolbox.Regression``. Supports CPU by default,
+    validation/early stopping, and incremental learning (``incremental=True``
+    by default).
+
+    References:
+        Gorishniy, Y., Rubachev, I., Khrulkov, V., & Babenko, A. (2021).
+        Revisiting Deep Learning Models for Tabular Data. Advances in Neural
+        Information Processing Systems (NeurIPS 2021), 34.
+        Vaswani, A., Shazeer, N., Parmar, N., Uszkoreit, J., Jones, L., Gomez,
+        A. N., Kaiser, Ł., & Polosukhin, I. (2017). Attention Is All You Need.
+        Advances in Neural Information Processing Systems (NeurIPS 2017), 30.
+        Paszke, A., et al. (2019). PyTorch. NeurIPS 32.
+
+    Porting:
+        Native Deep ++ Python implementation paired with the thin ``reticulate``
+        adapter ``torch_tab_fttransformer`` in ``daltoolboxdp``. Fidelity: exact
+        parity to ``1e-7`` between Python and R for both classification and
+        regression (including mixed numeric and categorical features).
+    """
+
+    def __new__(cls, attribute: str, slevels: Sequence | None = None, *args, **kwargs):
+        if cls is TorchTabFtTransformer:
+            target = (
+                _TorchClaTabFtTransformer
+                if slevels is not None
+                else _TorchRegTabFtTransformer
+            )
+            return super().__new__(target)
+        return super().__new__(cls)
+
+    def _initialize_ft(
+        self,
+        *,
+        cat_cols: Sequence[str] | None,
+        d_token: int,
+        nhead: int,
+        num_layers: int,
+        dim_feedforward: int,
+        output_size: int,
+        dropout: float,
+        activation_name: str,
+        output_activation: str,
+        epochs: int,
+        learning_rate: float,
+        lr: float | None,
+        validation_strategy: str,
+        stopping_rule: str,
+        negative_slope: float,
+        val_ratio: float,
+        batch_size: int,
+        patience: int,
+        min_delta: float,
+        sma_window: int,
+        ema_alpha: float,
+        test_window: int,
+        p_value: float,
+        weight_decay: float,
+        reshuffle_freq: int,
+        random_state: int | None,
+        device: str | None,
+        incremental: bool = True,
+    ) -> None:
+        if int(d_token) <= 0:
+            raise ValueError("d_token must be positive")
+        if int(nhead) <= 0:
+            raise ValueError("nhead must be positive")
+        if int(d_token) % int(nhead) != 0:
+            raise ValueError("d_token must be divisible by nhead")
+        if int(num_layers) <= 0:
+            raise ValueError("num_layers must be positive")
+        if int(dim_feedforward) <= 0:
+            raise ValueError("dim_feedforward must be positive")
+        act = str(activation_name).lower()
+        if act not in {"relu", "gelu"}:
+            raise ValueError("activation must be one of {'relu', 'gelu'}")
+        self.cat_cols = None if cat_cols is None else [str(col) for col in cat_cols]
+        self.d_token = int(d_token)
+        self.nhead = int(nhead)
+        self.num_layers = int(num_layers)
+        self.dim_feedforward = int(dim_feedforward)
+        self.num_cols_: list[str] = []
+        self.cat_cols_: list[str] = []
+        self.cat_maps_: dict[str, dict[object, int]] = {}
+        self._initialize_mlp(
+            input_size=None,
+            hidden_sizes=[self.d_token],
+            output_size=output_size,
+            dropout=dropout,
+            activation_name=act,
+            output_activation=output_activation,
+            normalization="layer",
+            init_method="default",
+            epochs=epochs,
+            learning_rate=learning_rate,
+            lr=lr,
+            validation_strategy=validation_strategy,
+            stopping_rule=stopping_rule,
+            negative_slope=negative_slope,
+            val_ratio=val_ratio,
+            batch_size=batch_size,
+            patience=patience,
+            min_delta=min_delta,
+            sma_window=sma_window,
+            ema_alpha=ema_alpha,
+            test_window=test_window,
+            p_value=p_value,
+            weight_decay=weight_decay,
+            reshuffle_freq=reshuffle_freq,
+            random_state=random_state,
+            device=device,
+            incremental=incremental,
+        )
+
+    def _fit_schema(self, frame: pd.DataFrame) -> None:
+        if self.cat_cols is not None:
+            missing = [col for col in self.cat_cols if col not in self.x]
+            if missing:
+                raise ValueError(f"cat_cols not found in predictors: {missing}")
+            cat_cols = [col for col in self.x if col in set(self.cat_cols)]
+        else:
+            cat_cols = [
+                col
+                for col in self.x
+                if not pd.api.types.is_numeric_dtype(frame[col])
+                or pd.api.types.is_bool_dtype(frame[col])
+            ]
+        num_cols = [col for col in self.x if col not in set(cat_cols)]
+        if not num_cols and not cat_cols:
+            raise ValueError("at least one predictor column is required")
+        self.num_cols_ = num_cols
+        self.cat_cols_ = cat_cols
+        self.cat_maps_ = {}
+        for col in cat_cols:
+            uniques = sorted(
+                {str(value) for value in frame[col].dropna().tolist()}
+            )
+            self.cat_maps_[col] = {val: idx + 1 for idx, val in enumerate(uniques)}
+        self.input_size = len(self.x)
+
+    def _encode_frame(self, frame: pd.DataFrame) -> tuple[torch.Tensor, torch.Tensor]:
+        n_rows = len(frame)
+        if self.num_cols_:
+            num_arr = frame[self.num_cols_].to_numpy(dtype=np.float32, copy=True)
+            x_num = torch.from_numpy(num_arr)
+        else:
+            x_num = torch.zeros((n_rows, 0), dtype=torch.float32)
+        if self.cat_cols_:
+            cat_columns = []
+            for col in self.cat_cols_:
+                mapping = self.cat_maps_[col]
+                encoded = [
+                    0 if pd.isna(value) else mapping.get(str(value), 0)
+                    for value in frame[col].tolist()
+                ]
+                cat_columns.append(encoded)
+            x_cat = torch.tensor(np.column_stack(cat_columns), dtype=torch.long)
+        else:
+            x_cat = torch.zeros((n_rows, 0), dtype=torch.long)
+        return x_num, x_cat
+
+    def _build_model(self) -> None:
+        self._seed()
+        self.device_ = torch.device(self.device)
+        cardinalities = [len(self.cat_maps_[col]) for col in self.cat_cols_]
+        self.model = _FtTransformerNetwork(
+            len(self.num_cols_),
+            cardinalities,
+            self.d_token,
+            self.nhead,
+            self.num_layers,
+            self.dim_feedforward,
+            self.output_size,
+            dropout=self.dropout,
+            activation_name=self.activation,
+            output_activation=self.output_activation,
+            negative_slope=self.negative_slope,
+        ).float().to(self.device_)
+        self.network = self.model
+
+    def _ft_loader(
+        self, x_num: torch.Tensor, x_cat: torch.Tensor, targets: torch.Tensor,
+        indices=None, *, shuffle: bool,
+    ) -> DataLoader:
+        if indices is not None:
+            x_num, x_cat, targets = x_num[indices], x_cat[indices], targets[indices]
+        return DataLoader(
+            TensorDataset(x_num, x_cat, targets),
+            batch_size=self.batch_size,
+            shuffle=shuffle,
+            drop_last=False,
+        )
+
+    def _ft_run_epoch(self, loader: DataLoader, criterion, optimizer=None) -> float:
+        losses = []
+        self.model.train(optimizer is not None)
+        context = torch.enable_grad() if optimizer is not None else torch.no_grad()
+        with context:
+            for x_num, x_cat, targets in loader:
+                x_num = x_num.to(self.device_)
+                x_cat = x_cat.to(self.device_)
+                targets = targets.to(self.device_)
+                if optimizer is not None:
+                    optimizer.zero_grad()
+                loss = criterion(self.model(x_num, x_cat), targets)
+                if optimizer is not None:
+                    loss.backward()
+                    optimizer.step()
+                losses.append(float(loss.item()))
+        return float(np.mean(losses)) if losses else 0.0
+
+    def _train_ft(
+        self,
+        frame: pd.DataFrame,
+        targets: torch.Tensor,
+        criterion,
+        *,
+        incremental: bool | None = None,
+        epochs: int | None = None,
+    ) -> None:
+        use_incremental = self.incremental if incremental is None else bool(incremental)
+        run_epochs = self.epochs if epochs is None else int(epochs)
+        if self.model is None or not use_incremental:
+            self._fit_schema(frame)
+            self._build_model()
+        else:
+            self.device_ = torch.device(self.device)
+            self.model.to(self.device_)
+            self.network = self.model
+        x_num, x_cat = self._encode_frame(frame)
+        optimizer = torch.optim.Adam(
+            self.model.parameters(),
+            lr=self.learning_rate,
+            weight_decay=self.weight_decay,
+        )
+        config = TrainingConfig(
+            batch_size=self.batch_size,
+            epochs=run_epochs,
+            learning_rate=self.learning_rate,
+            validation_strategy=self.validation_strategy,
+            stopping_rule=self.stopping_rule,
+            val_ratio=self.val_ratio,
+            patience=self.patience,
+            min_delta=self.min_delta,
+            sma_window=self.sma_window,
+            ema_alpha=self.ema_alpha,
+            test_window=self.test_window,
+            p_value=self.p_value,
+            reshuffle_freq=self.reshuffle_freq,
+        )
+        stopper = StopController(config)
+        self.train_loss_ = []
+        self.val_loss_ = []
+        self.epochs_done_ = 0
+        train_loader = validation_loader = None
+        if self.validation_strategy == "static" and self.stopping_rule != "none":
+            train_indices, validation_indices = self._split(len(frame))
+            train_loader = self._ft_loader(x_num, x_cat, targets, train_indices, shuffle=True)
+            validation_loader = self._ft_loader(
+                x_num, x_cat, targets, validation_indices, shuffle=False
+            )
+        elif self.validation_strategy == "static":
+            train_loader = self._ft_loader(x_num, x_cat, targets, shuffle=True)
+
+        for epoch in range(run_epochs):
+            self.epochs_done_ += 1
+            if self.validation_strategy == "dynamic" and (
+                epoch == 0 or self.epochs_done_ % self.reshuffle_freq == 0
+            ):
+                train_indices, validation_indices = self._split(len(frame))
+                train_loader = self._ft_loader(x_num, x_cat, targets, train_indices, shuffle=True)
+                validation_loader = self._ft_loader(
+                    x_num, x_cat, targets, validation_indices, shuffle=False
+                )
+            self.train_loss_.append(self._ft_run_epoch(train_loader, criterion, optimizer))
+            if validation_loader is not None:
+                value = self._ft_run_epoch(validation_loader, criterion)
+                self.val_loss_.append(value)
+                if stopper.step(self.model, value):
+                    break
+        if stopper.best_state is not None:
+            self.model.load_state_dict(stopper.best_state)
+
+    def _ft_prediction_tensors(self, data) -> tuple[torch.Tensor, torch.Tensor]:
+        if self.model is None:
+            raise RuntimeError("the model must be fitted before predict")
+        frame = pd.DataFrame(data)
+        if self.x is not None and set(self.x).issubset(frame.columns):
+            frame = frame[self.x]
+        x_num, x_cat = self._encode_frame(frame)
+        return x_num.to(self.device_), x_cat.to(self.device_)
+
+
+class _TorchClaTabFtTransformer(TorchTabFtTransformer, Classification):
+    def __init__(
+        self,
+        attribute: str,
+        slevels: Sequence,
+        cat_cols: Sequence[str] | None = None,
+        d_token: int = 16,
+        nhead: int = 2,
+        num_layers: int = 2,
+        dim_feedforward: int = 32,
+        num_classes: int | None = None,
+        dropout: float = 0.1,
+        activation: str = "gelu",
+        output_activation: str = "none",
+        epochs: int = 100,
+        learning_rate: float = 0.001,
+        lr: float | None = None,
+        validation_strategy: str = "static",
+        stopping_rule: str = "none",
+        negative_slope: float = 0.01,
+        val_ratio: float = 0.33,
+        batch_size: int = 1,
+        patience: int = 3,
+        min_delta: float = 0.0,
+        sma_window: int = 30,
+        ema_alpha: float = 0.2,
+        test_window: int = 30,
+        p_value: float = 0.05,
+        weight_decay: float = 0.0,
+        reshuffle_freq: int = 1,
+        random_state: int | None = None,
+        device: str | None = None,
+        incremental: bool = True,
+    ) -> None:
+        Classification.__init__(self, attribute, slevels)
+        class_count = len(self.slevels) if num_classes is None else int(num_classes)
+        if class_count != len(self.slevels):
+            raise ValueError("num_classes must match the number of slevels")
+        self.num_classes = class_count
+        self.classes_ = list(self.slevels)
+        self.task = "classification"
+        self._initialize_ft(
+            cat_cols=cat_cols, d_token=d_token, nhead=nhead, num_layers=num_layers,
+            dim_feedforward=dim_feedforward, output_size=class_count,
+            dropout=dropout, activation_name=activation, output_activation="none",
+            epochs=epochs, learning_rate=learning_rate, lr=lr,
+            validation_strategy=validation_strategy, stopping_rule=stopping_rule,
+            negative_slope=negative_slope, val_ratio=val_ratio,
+            batch_size=batch_size, patience=patience, min_delta=min_delta,
+            sma_window=sma_window, ema_alpha=ema_alpha, test_window=test_window,
+            p_value=p_value, weight_decay=weight_decay,
+            reshuffle_freq=reshuffle_freq, random_state=random_state,
+            device=device, incremental=incremental,
+        )
+
+    def fit(self, data, **kwargs) -> _TorchClaTabFtTransformer:
+        frame = self._prepare_classification_data(data)
+        mapping = {label: index for index, label in enumerate(self.slevels)}
+        targets = torch.tensor(
+            [mapping[value] for value in frame[self.attribute].astype(object)],
+            dtype=torch.long,
+        )
+        self._train_ft(
+            frame,
+            targets,
+            nn.CrossEntropyLoss(),
+            incremental=kwargs.get("incremental"),
+            epochs=kwargs.get("epochs"),
+        )
+        return self
+
+    def predict(self, data, **kwargs) -> pd.DataFrame:
+        x_num, x_cat = self._ft_prediction_tensors(data)
+        self.model.eval()
+        with torch.no_grad():
+            scores = functional.softmax(self.model(x_num, x_cat), dim=-1).cpu().numpy()
+        return pd.DataFrame(scores, columns=[str(level) for level in self.slevels])
+
+
+class _TorchRegTabFtTransformer(TorchTabFtTransformer, Regression):
+    def __init__(
+        self,
+        attribute: str,
+        slevels: Sequence | None = None,
+        cat_cols: Sequence[str] | None = None,
+        d_token: int = 16,
+        nhead: int = 2,
+        num_layers: int = 2,
+        dim_feedforward: int = 32,
+        num_classes: int | None = None,
+        dropout: float = 0.1,
+        activation: str = "gelu",
+        output_activation: str = "none",
+        epochs: int = 100,
+        learning_rate: float = 0.001,
+        lr: float | None = None,
+        validation_strategy: str = "static",
+        stopping_rule: str = "none",
+        negative_slope: float = 0.01,
+        val_ratio: float = 0.33,
+        batch_size: int = 1,
+        patience: int = 3,
+        min_delta: float = 0.0,
+        sma_window: int = 30,
+        ema_alpha: float = 0.2,
+        test_window: int = 30,
+        p_value: float = 0.05,
+        weight_decay: float = 0.0,
+        reshuffle_freq: int = 1,
+        random_state: int | None = None,
+        device: str | None = None,
+        incremental: bool = True,
+    ) -> None:
+        Regression.__init__(self, attribute)
+        self.task = "regression"
+        self._initialize_ft(
+            cat_cols=cat_cols, d_token=d_token, nhead=nhead, num_layers=num_layers,
+            dim_feedforward=dim_feedforward, output_size=1, dropout=dropout,
+            activation_name=activation, output_activation=output_activation,
+            epochs=epochs, learning_rate=learning_rate, lr=lr,
+            validation_strategy=validation_strategy, stopping_rule=stopping_rule,
+            negative_slope=negative_slope, val_ratio=val_ratio,
+            batch_size=batch_size, patience=patience, min_delta=min_delta,
+            sma_window=sma_window, ema_alpha=ema_alpha, test_window=test_window,
+            p_value=p_value, weight_decay=weight_decay,
+            reshuffle_freq=reshuffle_freq, random_state=random_state,
+            device=device, incremental=incremental,
+        )
+
+    def fit(self, data, **kwargs) -> _TorchRegTabFtTransformer:
+        frame = pd.DataFrame(data)
+        if self.attribute not in frame.columns:
+            raise ValueError(f"attribute '{self.attribute}' not found in data")
+        frame = self._prepare_fit(frame)
+        targets = torch.from_numpy(
+            frame[self.attribute].to_numpy(dtype=np.float32, copy=True).reshape(-1, 1)
+        )
+        self._train_ft(
+            frame,
+            targets,
+            nn.MSELoss(),
+            incremental=kwargs.get("incremental"),
+            epochs=kwargs.get("epochs"),
+        )
+        return self
+
+    def predict(self, data, **kwargs) -> np.ndarray:
+        x_num, x_cat = self._ft_prediction_tensors(data)
+        self.model.eval()
+        with torch.no_grad():
+            return self.model(x_num, x_cat).squeeze(-1).cpu().numpy()

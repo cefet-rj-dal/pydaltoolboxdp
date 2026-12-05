@@ -4,7 +4,7 @@ import pytest
 import torch
 from pydaltoolbox import Classification, Regression
 
-from pydaltoolboxdp import SkclaGb, TorchClaMlp, TorchRegMlp, TorchTabResnet
+from pydaltoolboxdp import SkclaGb, TorchClaMlp, TorchRegMlp, TorchTabFtTransformer, TorchTabResnet
 
 
 @pytest.fixture
@@ -147,3 +147,77 @@ def test_tab_resnet_validates_hyperparameters(classification_data):
         TorchTabResnet("class", ["yes", "no"], num_classes=3)
     with pytest.raises(ValueError, match="fitted data has 3 predictors"):
         TorchTabResnet("class", ["yes", "no"], input_size=4, epochs=1).fit(classification_data)
+
+
+def test_ft_transformer_mixed_classification_unseen_category_and_seed(classification_data):
+    mixed = classification_data.copy()
+    mixed["region"] = np.where(mixed["x1"] > 0, "north", "south")
+    options = {
+        "d_token": 8, "nhead": 2, "num_layers": 1, "dim_feedforward": 16,
+        "dropout": 0.0, "epochs": 4, "batch_size": 6, "learning_rate": 0.01,
+        "random_state": 53,
+    }
+    first = TorchTabFtTransformer("class", ["yes", "no"], **options).fit(mixed)
+    second = TorchTabFtTransformer("class", ["yes", "no"], **options).fit(mixed)
+    prediction = first.predict(mixed)
+
+    assert isinstance(first, TorchTabFtTransformer)
+    assert isinstance(first, Classification)
+    assert first.num_cols_ == ["x1", "x2", "x3"]
+    assert first.cat_cols_ == ["region"]
+    assert first.model.num_tokens == 1 + 3 + 1
+    assert list(prediction.columns) == ["yes", "no"]
+    np.testing.assert_allclose(prediction.sum(axis=1), 1.0, atol=1e-6)
+    np.testing.assert_allclose(prediction, second.predict(mixed), atol=1e-7)
+    np.testing.assert_allclose(first.train_loss_hist, second.train_loss_hist, atol=1e-7)
+
+    # Unseen category at inference time must map safely to unknown token index 0
+    unseen = mixed.iloc[[0, 1]].copy()
+    unseen["region"] = "west"
+    unseen_pred = first.predict(unseen)
+    assert np.isfinite(unseen_pred.to_numpy()).all()
+    np.testing.assert_allclose(unseen_pred.sum(axis=1), 1.0, atol=1e-6)
+
+
+def test_ft_transformer_mixed_regression_and_early_stopping(regression_data):
+    mixed = regression_data.copy()
+    mixed["group"] = np.where(mixed["x1"] > 0, "g1", "g2")
+    options = {
+        "cat_cols": ["group"], "d_token": 8, "nhead": 2, "num_layers": 1,
+        "dim_feedforward": 16, "dropout": 0.0, "epochs": 15, "batch_size": 6,
+        "learning_rate": 0.02, "stopping_rule": "patience", "patience": 5,
+        "random_state": 59,
+    }
+    first = TorchTabFtTransformer("target", **options).fit(mixed)
+    second = TorchTabFtTransformer("target", **options).fit(mixed)
+    prediction = first.predict(mixed)
+
+    assert isinstance(first, TorchTabFtTransformer)
+    assert isinstance(first, Regression)
+    assert first.cat_cols_ == ["group"]
+    assert prediction.shape == (30,)
+    assert np.isfinite(prediction).all()
+    assert first.val_loss_hist
+    assert first.train_loss_[-1] < first.train_loss_[0]
+    np.testing.assert_allclose(prediction, second.predict(mixed), atol=1e-7)
+
+
+def test_ft_transformer_validates_hyperparameters(classification_data):
+    with pytest.raises(ValueError, match="d_token"):
+        TorchTabFtTransformer("class", ["yes", "no"], d_token=0)
+    with pytest.raises(ValueError, match="nhead"):
+        TorchTabFtTransformer("class", ["yes", "no"], nhead=0)
+    with pytest.raises(ValueError, match="divisible"):
+        TorchTabFtTransformer("class", ["yes", "no"], d_token=10, nhead=3)
+    with pytest.raises(ValueError, match="num_layers"):
+        TorchTabFtTransformer("class", ["yes", "no"], num_layers=0)
+    with pytest.raises(ValueError, match="dim_feedforward"):
+        TorchTabFtTransformer("class", ["yes", "no"], dim_feedforward=0)
+    with pytest.raises(ValueError, match="activation"):
+        TorchTabFtTransformer("class", ["yes", "no"], activation="tanh")
+    with pytest.raises(ValueError, match="slevels"):
+        TorchTabFtTransformer("class", ["yes", "no"], num_classes=3)
+    with pytest.raises(ValueError, match="cat_cols"):
+        TorchTabFtTransformer("class", ["yes", "no"], cat_cols=["missing"], epochs=1).fit(
+            classification_data
+        )

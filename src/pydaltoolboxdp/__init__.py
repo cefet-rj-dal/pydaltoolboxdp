@@ -10,7 +10,7 @@ from .convolutional import AutoencConvE, AutoencConvEd
 from .events import HanAutoencoder, HcpWaypoint
 from .recurrent import AutoencLstmE, AutoencLstmEd
 from .stacked import AutoencStackedE, AutoencStackedEd
-from .supervised import SkclaGb, TorchClaMlp, TorchRegMlp, TorchTabResnet
+from .supervised import SkclaGb, TorchClaMlp, TorchRegMlp, TorchTabFtTransformer, TorchTabResnet
 from .timeseries import TorchTsMlp, TsConv1D, TsGru, TsLstm, TsNbeats, TsPatchTst, TsTcn
 from .variational import AutoencVariationalE, AutoencVariationalEd
 
@@ -34,6 +34,7 @@ __all__ = [
     "SkclaGb",
     "TorchClaMlp",
     "TorchRegMlp",
+    "TorchTabFtTransformer",
     "TorchTabResnet",
     "TorchTsMlp",
     "TsConv1D",
@@ -43,4 +44,4 @@ __all__ = [
     "TsPatchTst",
     "TsTcn",
 ]
-__version__ = "1.5.707"
+__version__ = "1.6.707"

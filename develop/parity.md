@@ -54,6 +54,7 @@ reduções podem variar. Toda tolerância deve vir acompanhada de evidência.
 | `torch_cla_mlp` → `TorchClaMlp` | bit a bit (`0.0`) | exato (`1e-7`) | loss, probabilidades, decisão e seed | `test_supervised.py`, `test_quality_supervised.py` |
 | `torch_reg_mlp` → `TorchRegMlp` | bit a bit (`0.0`) | exato (`1e-7`) | loss, vetor previsto, métricas e seed | `test_supervised.py`, `test_quality_supervised.py` |
 | `torch_tab_resnet` → `TorchTabResnet` | n/a (nativa) | exato (`1e-7`) | loss, skip residual, probabilidades/regressão, incremental e seed | `test_supervised.py`, `test_incremental.py` |
+| `torch_tab_fttransformer` → `TorchTabFtTransformer` | n/a (nativa) | exato (`1e-7`) | loss, tokenização mista, categorias inéditas, probabilidades/regressão, incremental e seed | `test_supervised.py`, `test_incremental.py` |
 | `torch_ts_mlp` → `TorchTsMlp` | bit a bit (`0.0`) | exato (`1e-7`) | loss, one-step, multi-step e seed | `test_timeseries.py`, `test_quality_timeseries.py` |
 | `ts_conv1d` → `TsConv1D` | exato (`1e-7`) | exato (`1e-7`) | loss, one-step, multi-step e seed | `test_timeseries.py`, `test_quality_timeseries.py` |
 | `ts_gru` → `TsGru` | n/a (nativa) | exato (`1e-7`) | loss, one-step, multi-step, incremental e seed | `test_timeseries.py`, `test_incremental.py` |
