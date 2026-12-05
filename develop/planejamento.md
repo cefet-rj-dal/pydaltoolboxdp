@@ -4,10 +4,11 @@ Documento vivo: contém somente o que falta e as regras que valem para qualquer 
 concluído vai para `historico.md`; a correspondência R↔Python fica em `mapeamento.md`; o
 protocolo de validação, em `parity.md`.
 
-Não há itens de desenvolvimento pendentes: o marco `1.0.0` e os 7 modelos do roadmap
-pós-`1.0.0` foram concluídos, assim como o fechamento operacional (CI, matriz de
-compatibilidade e `R CMD check --as-cran` dos 5 pacotes R). Ver `historico.md`. As seções
-abaixo registram o padrão de entrega de novos modelos e as regras permanentes.
+Não há itens de desenvolvimento pendentes: o marco `1.0.0`, os 7 modelos do roadmap
+pós-`1.0.0`, o fechamento operacional (CI, matriz de compatibilidade e `R CMD check --as-cran`
+dos 5 pacotes R) e a uniformização da paridade (**Fase C**, Perfil D) foram concluídos. Ver
+`historico.md`. As seções abaixo registram o padrão de entrega de novos modelos e as regras
+permanentes.
 
 ## Padrão de entrega — Expansão Deep ++ (1 método novo por release)
 
@@ -24,4 +25,5 @@ incremental (`incremental=True` quando aplicável), exemplos alinhados R↔Pytho
 - Mesma entrada/split/seed nos dois lados; “aproximado” exige evidência.
 - PyTorch roda em CPU por padrão; CUDA é teste opcional, nunca requisito do CI.
 - Mudanças em repositórios irmãos atualizam a memória ativa deles no mesmo marco.
+- Ritual de paridade committada (Fase F2): toda nova família nasce já com gate `<fam>_reticulate.R`, referência `<fam>_ref.json` e guarda R-free `tests/test_quality_<fam>.py` com `skipif`.
 - Sem upload PyPI, push ou release sem autorização explícita.

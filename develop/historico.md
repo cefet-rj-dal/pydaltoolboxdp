@@ -419,3 +419,13 @@
   checado após a instalação, já passou sem esse NOTE.
 - **Sem publicação:** nenhuma release ou upload ao PyPI nesta sessão; apenas commits documentais
   e de CI integrados ao `main`.
+
+## Uniformização da paridade R↔Python — Fase C (2026-12-05)
+
+- **Alinhamento ao padrão canônico (Perfil D):** adicionada a legenda compartilhada de veredictos
+  (`bridge-exact` / `exact` / `✨` / `🐞`) ao `develop/parity.md` e documentada em
+  `develop/parity/README.md` a convenção de localização dos scripts `*_reticulate.R` (JSONs no
+  repo Python; gates de classes `daltoolboxdp` no repo R; `events_reticulate.R` no repo Python
+  por orquestrar contratos R que vivem no `harbinger`). Commit `16a7a54`.
+- **Ritual de paridade committada (Fase F2):** incorporado às regras permanentes de
+  `develop/planejamento.md`. Sem mudança de código nem publicação.
