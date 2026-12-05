@@ -22,6 +22,7 @@ from pydaltoolboxdp import (
     AutoencStackedEd,
     AutoencVariationalE,
     AutoencVariationalEd,
+    HanTranAd,
     HcpWaypoint,
     SkclaGb,
     TorchClaMlp,
@@ -464,3 +465,24 @@ def test_hcp_waypoint_preserves_encoder_incrementally():
     assert detector.model.incremental is True
     detector.detect(series)
     assert detector.model.model is initial_net
+
+
+def test_han_tranad_incremental_and_reset():
+    rng = np.random.default_rng(19)
+    series = np.sin(np.linspace(0, 4 * np.pi, 60)) + 0.05 * rng.normal(size=60)
+    det = HanTranAd(
+        input_size=6, d_model=8, nhead=2, num_layers=1, dim_feedforward=16,
+        epochs=2, batch_size=8, random_state=41,
+    )
+    assert det.incremental is True
+    det.fit(series)
+    first_net = det.model
+    before = _snapshot_weights(det)
+    det.fit(series, epochs=0)
+    assert det.model is first_net
+    for a, b in zip(before, _snapshot_weights(det)):
+        np.testing.assert_allclose(a, b, atol=0.0)
+    det.fit(series, epochs=2)
+    assert det.model is first_net
+    det.fit(series, epochs=2, incremental=False)
+    assert det.model is not first_net

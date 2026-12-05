@@ -50,7 +50,7 @@ follow the same unified interface.
 | **Stacked, Variational & Adversarial Autoencoders** | `AutoencStackedE`, `AutoencStackedEd`, `AutoencVariationalE`, `AutoencVariationalEd`, `AutoencAdvE`, `AutoencAdvEd` |
 | **Tabular Classification & Regression** | `SkclaGb`, `TorchClaMlp`, `TorchRegMlp`, `TorchTabResnet`, `TorchTabFtTransformer` |
 | **Deep Time Series Forecasting** | `TorchTsMlp`, `TsConv1D`, `TsGru`, `TsLstm`, `TsNbeats`, `TsPatchTst`, `TsTcn` |
-| **Deep Event Detection** | `HanAutoencoder` (reconstruction-based anomaly detection), `HcpWaypoint` (adaptive autoencoder/CUSUM change-point detection) |
+| **Deep Event Detection** | `HanAutoencoder` (reconstruction-based anomaly detection), `HanTranAd` (focus-conditioned Transformer anomaly detection), `HcpWaypoint` (adaptive autoencoder/CUSUM change-point detection) |
 
 ## Guided Tutorial Track
 
@@ -71,7 +71,7 @@ Jump directly to any thematic example collection on GitHub:
 - [Regression](https://github.com/cefet-rj-dal/pydaltoolboxdp/blob/main/examples/regression/README.md) — PyTorch MLP (`TorchRegMlp`), tabular ResNet (`TorchTabResnet`), FT-Transformer (`TorchTabFtTransformer`), and validation strategies.
 - [Time series](https://github.com/cefet-rj-dal/pydaltoolboxdp/blob/main/examples/timeseries/README.md) — temporal representation learning and univariate deep forecasting (`TorchTsMlp`, `TsConv1D`, `TsGru`, `TsLstm`, `TsNbeats`, `TsPatchTst`, `TsTcn`).
 - [Multivariate time series](https://github.com/cefet-rj-dal/pydaltoolboxdp/blob/main/examples/multivariate/README.md) — multivariate sliding-window forecasting with MLP, Conv1D, GRU, LSTM, N-BEATS, PatchTST, and TCN architectures.
-- [Event detection](https://github.com/cefet-rj-dal/pydaltoolboxdp/blob/main/examples/events/README.md) — deep anomaly detection (`HanAutoencoder`) and adaptive change-point detection (`HcpWaypoint`).
+- [Event detection](https://github.com/cefet-rj-dal/pydaltoolboxdp/blob/main/examples/events/README.md) — deep anomaly detection (`HanAutoencoder`, `HanTranAd`) and adaptive change-point detection (`HcpWaypoint`).
 
 ## Main Capabilities
 
@@ -79,7 +79,7 @@ Jump directly to any thematic example collection on GitHub:
 - **Seven autoencoder families** (14 encoder and encoder-decoder classes) covering dense, denoising, Conv1D, LSTM, stacked, variational, and adversarial architectures with configurable validation and early-stopping strategies.
 - **Deep tabular learning** with PyTorch MLP (`TorchClaMlp`, `TorchRegMlp`), tabular ResNet (`TorchTabResnet`), FT-Transformer (`TorchTabFtTransformer`), and gradient-boosted classification (`SkclaGb`).
 - **Deep time-series forecasting** supporting one-step, multi-step, univariate, and multivariate sliding-window workflows (`TorchTsMlp`, `TsConv1D`, `TsGru`, `TsLstm`, `TsNbeats`, `TsPatchTst`, `TsTcn`).
-- **Deep event detection** combining reconstruction-error anomaly detection (`HanAutoencoder`) and adaptive autoencoder/CUSUM change-point detection (`HcpWaypoint`).
+- **Deep event detection** combining reconstruction-error anomaly detection (`HanAutoencoder`, `HanTranAd`) and adaptive autoencoder/CUSUM change-point detection (`HcpWaypoint`).
 
 ## Related DAL projects
 

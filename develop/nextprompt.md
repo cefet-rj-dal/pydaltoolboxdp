@@ -4,11 +4,11 @@ Leia `develop/{planejamento,historico,mapeamento,parity,deploy}.md` antes de agi
 
 ## Estado base validado
 
-- `pydaltoolboxdp` está na versão `1.6.707` (publicada no PyPI e integrada em `origin/main`),
-  com 28 classes Deep ++ consolidadas e validadas (107 testes + `ruff` verdes, exemplos Python
+- `pydaltoolboxdp` está na versão `1.7.707` (publicada no PyPI e integrada em `origin/main`),
+  com 29 classes Deep ++ consolidadas e validadas (111 testes + `ruff` verdes, exemplos Python
   e R renderizados sem erro, gates `reticulate` exatos a `1e-7`, `R CMD check --no-manual` OK).
-- `daltoolboxdp` está na versão `1.9.707` (integrada em `origin/main`, com adaptador
-  `torch_tab_fttransformer`, `testthat` 38/38 PASS e gate `supervised_reticulate.R` exato a `1e-7`).
+- `daltoolboxdp` está na versão `1.10.707` (integrada em `origin/main`, com adaptador
+  `han_tranad`, `testthat` 41/41 PASS e gate `tranad_reticulate.R` exato a `1e-7`).
 - Os repositórios irmãos `daltoolboxdp` (`9a777a0`) e `harbinger` (`f850d98a`) já estão
   integrados em `origin`.
 - Pendência menor opcional do marco `1.0.0`: criar workflow de CI CPU-only em
@@ -26,7 +26,7 @@ seguindo todas as regras permanentes e referências registradas em `develop/plan
 - [x] `1.4.707` — `TsPatchTst` / `ts_patchtst` (Séries temporais, base `TsRegSW`)
 - [x] `1.5.707` — `TorchTabResnet` / `torch_tab_resnet` (Tabular, bases `Classification` / `Regression`)
 - [x] `1.6.707` — `TorchTabFtTransformer` / `torch_tab_fttransformer` (Tabular, bases `Classification` / `Regression`)
-- [ ] `1.7.707` — `HanTranAd` / `han_tranad` (Detecção de eventos, base `Harbinger`)
+- [x] `1.7.707` — `HanTranAd` / `han_tranad` (Detecção de eventos, base `Harbinger`)
 
 ## Roteiro obrigatório para o modelo da sessão
 

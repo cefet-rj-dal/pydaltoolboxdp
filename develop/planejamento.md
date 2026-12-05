@@ -21,13 +21,8 @@ Boeing (`1.1.707`, `1.2.707`, ...), nasce em `pydaltoolboxdp` com adaptador fino
 incremental (`incremental=True` quando aplicável), exemplos alinhados R↔Python, gate
 `reticulate` a `1e-7` e `References:` completas na docstring da classe.
 
-### `1.7.707` — `HanTranAd` / `han_tranad` (Detecção de eventos, base `Harbinger`)
-- **Escopo:** detector profundo de anomalias em séries temporais baseado em Transformer com
-  reconstrução condicionada ao foco de erro.
-- **Referências:**
-  - Tuli, S., Casale, G., & Jennings, N. R. (2022). *TranAD: Deep Transformer Networks for
-    Anomaly Detection in Multivariate Time Series Data*. Proceedings of the VLDB Endowment,
-    15(6), 1201–1214.
+Todos os 7 modelos do roadmap pós-`1.0.0` (`1.1.707` a `1.7.707`) foram implementados,
+validados e publicados no PyPI e integrados em `origin/main` de ambos os repositórios.
 
 ## Regras permanentes
 

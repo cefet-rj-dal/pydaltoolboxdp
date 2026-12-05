@@ -7,7 +7,7 @@ the sibling R package ``daltoolboxdp`` via ``reticulate``.
 from .adversarial import AutoencAdvE, AutoencAdvEd
 from .autoencoder import AutoencDenoiseE, AutoencDenoiseEd, AutoencE, AutoencEd
 from .convolutional import AutoencConvE, AutoencConvEd
-from .events import HanAutoencoder, HcpWaypoint
+from .events import HanAutoencoder, HanTranAd, HcpWaypoint
 from .recurrent import AutoencLstmE, AutoencLstmEd
 from .stacked import AutoencStackedE, AutoencStackedEd
 from .supervised import SkclaGb, TorchClaMlp, TorchRegMlp, TorchTabFtTransformer, TorchTabResnet
@@ -30,6 +30,7 @@ __all__ = [
     "AutoencVariationalE",
     "AutoencVariationalEd",
     "HanAutoencoder",
+    "HanTranAd",
     "HcpWaypoint",
     "SkclaGb",
     "TorchClaMlp",
@@ -44,4 +45,4 @@ __all__ = [
     "TsPatchTst",
     "TsTcn",
 ]
-__version__ = "1.6.707"
+__version__ = "1.7.707"

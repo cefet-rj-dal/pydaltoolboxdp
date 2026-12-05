@@ -63,6 +63,7 @@ reduções podem variar. Toda tolerância deve vir acompanhada de evidência.
 | `ts_patchtst` → `TsPatchTst` | n/a (nativa) | exato (`1e-7`) | loss, patching/independência de canais, one-step, multi-step, incremental e seed | `test_timeseries.py`, `test_incremental.py` |
 | `ts_tcn` → `TsTcn` | n/a (nativa) | exato (`1e-7`) | loss, causalidade, one-step, multi-step, incremental e seed | `test_timeseries.py`, `test_incremental.py` |
 | `han_autoencoder` → `HanAutoencoder` | exato (`1e-7`) | n/a | resíduos, limiar, eventos e seed | `test_events.py`, `test_quality_events.py` |
+| `han_tranad` → `HanTranAd` | n/a (nativa) | exato (`1e-7`) | loss, focus score, resíduos, limiar, eventos, incremental e seed | `test_events.py`, `test_incremental.py` |
 | `hcp_waypoint` → `HcpWaypoint` | exato (`1e-7`) | n/a | resíduos, tau, drift e seed | `test_events.py`, `test_quality_events.py` |
 
 O backend denso foi apagado somente depois que os gates 1 e 2 ficaram verdes. A referência

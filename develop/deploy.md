@@ -67,6 +67,11 @@ Nenhuma publicação ocorre sem autorização explícita do Eduardo.
   `daltoolboxdp 1.9.707` (`torch_tab_fttransformer`); `ruff`, 107 testes em `pytest`, gate
   `reticulate` exato a `1e-7`, `R CMD check --no-manual` OK, `twine check` e smoke test da
   wheel em venv CPU limpo validados antes do upload autorizado ao PyPI em 2026-12-05.
+- `1.7.707` — adiciona `HanTranAd` (TranAD Transformer com reconstrução condicionada ao
+  foco de erro e `incremental=True` por padrão), pareada com `daltoolboxdp 1.10.707`
+  (`han_tranad`); `ruff`, 111 testes em `pytest`, gate `reticulate` exato a `1e-7`,
+  `R CMD check --no-manual` OK, `twine check` e smoke test da wheel em venv CPU limpo
+  validados antes do upload autorizado ao PyPI em 2026-12-05.
 
 Checklist por release:
 

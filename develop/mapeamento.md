@@ -50,6 +50,7 @@ Legenda: ✅ implementado · 🔜 próximo · ⬜ planejado · 🗑 redundante/r
 | R `harbinger` | Python Deep ++ | Base | Status |
 |---|---|---|---|
 | `han_autoencoder` | `HanAutoencoder` | `Harbinger` | ✅ 0.6.0 publicada (paridade exata) |
+| `han_tranad` | `HanTranAd` | `Harbinger` | ✅ 1.7.707 publicada (ponte R e paridade) |
 | `hcp_waypoint` | `HcpWaypoint` | `Harbinger` | ✅ 0.6.0 publicada (paridade exata) |
 
 Os contratos/orquestrações genéricos permanecem no harbinger. Os modelos concretos e todos
@@ -69,7 +70,7 @@ o adaptador S3/reticulate e Python exercita diretamente a implementação compar
 | representação e previsão TS | `timeseries/01`, `02`, `11`--`17`, `21`--`23` | `timeseries/04`, `05`, `01`--`03`, `06`--`12` | 12 ↔ 12 |
 | previsão multivariada | `multivariate/16`--`22` | `multivariate/01`--`07` | 7 ↔ 7 |
 | ambiente | `gpu/00` | `gpu/00` | 1 ↔ 1 |
-| eventos Deep ++ | 12 casos em `anomalies/` e `change_point/` | 12 configurações em `events/01`--`03` | 12 ↔ 12 |
+| eventos Deep ++ | 13 casos em `anomalies/` e `change_point/` | 13 configurações em `events/01`--`04` | 13 ↔ 13 |
 
 ### Matriz explícita dos eventos
 

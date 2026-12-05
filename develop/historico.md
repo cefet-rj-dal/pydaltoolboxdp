@@ -367,3 +367,27 @@
   `1e-7` e `R CMD check --no-manual` OK.
 - `python -m build`, `twine check` e smoke test da wheel `1.6.707` em venv CPU limpo validados;
   publicada no PyPI e integrada ao `main` de ambos os repositórios com autorização explícita.
+
+## TranAD para detecção de anomalias (`HanTranAd` / `han_tranad`) — 1.7.707 (2026-12-05)
+
+- Implementada a classe `HanTranAd` (com `_TranAdNetwork`, reconstrução Transformer em duas
+  fases condicionada ao focus score `c = (o1 - x)^2` e perda evolutiva `w*MSE(o1,x) +
+  (1-w)*MSE(o2,x)`) sobre `pyharbinger.Harbinger` em `src/pydaltoolboxdp/events.py` e exportada
+  em `src/pydaltoolboxdp/__init__.py`, com CPU por padrão, `random_state`, validação/early
+  stopping, aprendizado incremental (`incremental=True` por padrão) e docstring completa com
+  teoria, `References:` (Tuli, Casale, & Jennings 2022; Vaswani et al. 2017; Salles et al. 2020)
+  e `Porting:`.
+- Adicionados testes de contrato `Harbinger`, reprodutibilidade (`seed`), validação de
+  hiperparâmetros, restauração de `NaN`, invariantes científicos (focus score exato, saídas em
+  `[0, 1]` e elevação de resíduo no pico anômalo) e aprendizado incremental em
+  `tests/test_events.py` e `tests/test_incremental.py`; `ruff check .` e 111 testes em `pytest`
+  passaram.
+- Criado e renderizado o exemplo Python `notebooks/events/04-han-tranad.md` (e `README.md`) sob
+  `examples/`.
+- Implementado o adaptador S3 fino `han_tranad` em `daltoolboxdp` (`1.10.707`, requerendo
+  `pydaltoolboxdp>=1.7.707`), com `man/han_tranad.Rd`, `NAMESPACE` (`S3method(harbinger::detect,
+  han_tranad)`), testes incrementais em `tests/testthat/test-incremental.R` (41/41 PASS),
+  exemplo R `notebooks/anomalies/87-transformer-han_tranad.Rmd`, gate
+  `daltoolboxdp/develop/parity/tranad_reticulate.R` exato a `1e-7` e `R CMD check --no-manual` OK.
+- `python -m build`, `twine check` e smoke test da wheel `1.7.707` em venv CPU limpo validados;
+  publicada no PyPI e integrada ao `main` de ambos os repositórios com autorização explícita.
