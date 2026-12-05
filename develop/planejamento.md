@@ -1,28 +1,21 @@
 # Planejamento — pydaltoolboxdp (Deep ++)
 
-Documento vivo: contém somente o que falta. O concluído vai para `historico.md`; a
-correspondência R↔Python fica em `mapeamento.md`; o protocolo de validação, em `parity.md`.
+Documento vivo: contém somente o que falta e as regras que valem para qualquer entrega. O
+concluído vai para `historico.md`; a correspondência R↔Python fica em `mapeamento.md`; o
+protocolo de validação, em `parity.md`.
 
-## Marco `1.0.0` — Consolidação estável (sem novas funcionalidades)
+Não há itens de desenvolvimento pendentes: o marco `1.0.0` e os 7 modelos do roadmap
+pós-`1.0.0` foram concluídos, assim como o fechamento operacional (CI, matriz de
+compatibilidade e `R CMD check --as-cran` dos 5 pacotes R). Ver `historico.md`. As seções
+abaixo registram o padrão de entrega de novos modelos e as regras permanentes.
 
-- congelar a API pública das 22 classes Deep ++ já validadas (nenhum método novo entra na
-  `1.0.0`);
-- adicionar CI CPU-only em `.github/workflows/` (`ruff`, `pytest`, `python -m build`,
-  `twine check` e smoke test da wheel) cobrindo Python 3.10–3.13;
-- promover `Development Status :: 5 - Production/Stable` em `pyproject.toml`, revisar
-  `README.md`, docstrings e matriz de compatibilidade R↔Python, e alinhar a versão mínima
-  no `daltoolboxdp`.
-
-## Roadmap pós-`1.0.0` — Expansão Deep ++ (1 método novo por release)
+## Padrão de entrega — Expansão Deep ++ (1 método novo por release)
 
 Regra de entrega: cada método novo corresponde a uma release menor dedicada no padrão
 Boeing (`1.1.707`, `1.2.707`, ...), nasce em `pydaltoolboxdp` com adaptador fino
 `reticulate` em `daltoolboxdp`, testes de contrato/qualidade em CPU, suporte a aprendizado
 incremental (`incremental=True` quando aplicável), exemplos alinhados R↔Python, gate
 `reticulate` a `1e-7` e `References:` completas na docstring da classe.
-
-Todos os 7 modelos do roadmap pós-`1.0.0` (`1.1.707` a `1.7.707`) foram implementados,
-validados e publicados no PyPI e integrados em `origin/main` de ambos os repositórios.
 
 ## Regras permanentes
 
