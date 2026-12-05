@@ -18,7 +18,7 @@ from ._training import (
 )
 from .supervised import _MlpNetwork
 
-__all__ = ["TorchTsMlp", "TsConv1D", "TsGru", "TsLstm", "TsNbeats", "TsTcn"]
+__all__ = ["TorchTsMlp", "TsConv1D", "TsGru", "TsLstm", "TsNbeats", "TsPatchTst", "TsTcn"]
 
 
 class _TorchTsMixin:
@@ -1025,3 +1025,171 @@ class TsNbeats(_TorchTsMixin, TsRegSW):
             self.hidden_size, self.trend_degree, harmonics, self.share_weights,
             self.dropout, self.activation, self.negative_slope,
         )
+
+
+class _PatchTstNetwork(nn.Module):
+    def __init__(
+        self,
+        in_channels: int,
+        sequence_length: int,
+        patch_len: int,
+        stride: int,
+        d_model: int,
+        nhead: int,
+        num_layers: int,
+        dim_feedforward: int,
+        dropout: float,
+        activation_name: str,
+    ) -> None:
+        super().__init__()
+        self.in_channels = int(in_channels)
+        self.sequence_length = int(sequence_length)
+        self.patch_len = int(patch_len)
+        self.stride = int(stride)
+        remainder = (self.sequence_length - self.patch_len) % self.stride
+        self.pad_len = 0 if remainder == 0 else self.stride - remainder
+        padded_len = self.sequence_length + self.pad_len
+        self.num_patches = (padded_len - self.patch_len) // self.stride + 1
+
+        self.patch_embedding = nn.Linear(self.patch_len, int(d_model))
+        self.positional_encoding = nn.Parameter(
+            torch.randn(1, self.num_patches, int(d_model)) * 0.02
+        )
+        self.embed_dropout = nn.Dropout(float(dropout))
+        encoder_layer = nn.TransformerEncoderLayer(
+            d_model=int(d_model),
+            nhead=int(nhead),
+            dim_feedforward=int(dim_feedforward),
+            dropout=float(dropout),
+            activation=activation_name,
+            batch_first=True,
+        )
+        self.encoder = nn.TransformerEncoder(
+            encoder_layer,
+            num_layers=int(num_layers),
+            enable_nested_tensor=False,
+        )
+        self.head_dropout = nn.Dropout(float(dropout))
+        self.head = nn.Linear(self.in_channels * self.num_patches * int(d_model), 1)
+
+    def forward(self, values: torch.Tensor) -> torch.Tensor:
+        batch_size = values.shape[0]
+        # Channel-independent processing: (B, C, L) -> (B * C, L)
+        series = values.reshape(batch_size * self.in_channels, self.sequence_length)
+        if self.pad_len > 0:
+            last = series[:, -1:].repeat(1, self.pad_len)
+            series = torch.cat([series, last], dim=1)
+        patches = series.unfold(dimension=1, size=self.patch_len, step=self.stride)
+        tokens = self.embed_dropout(self.patch_embedding(patches) + self.positional_encoding)
+        encoded = self.encoder(tokens)
+        flattened = encoded.reshape(batch_size, -1)
+        return self.head(self.head_dropout(flattened))
+
+
+class TsPatchTst(_TorchTsMixin, TsRegSW):
+    """PatchTST sliding-window forecaster with channel-independent patching.
+
+    Segments each input channel into overlapping or non-overlapping temporal
+    patches, projects patches into Transformer tokens with learnable positional
+    encodings, processes every channel independently through a shared
+    Transformer encoder backbone, and maps the encoded patch representations to
+    the forecast target. Supports univariate and multivariate orchestration
+    (via ``TsRegSW`` / ``TsRegswMv``), one-step and recursive multi-step
+    forecasting, validation/early stopping, and incremental learning
+    (``incremental=True`` by default).
+
+    References:
+        Nie, Y., Nguyen, N. H., Sinthong, P., & Kalagnanam, J. (2023). A Time
+        Series is Worth 64 Words: Long-term Forecasting with Transformers.
+        International Conference on Learning Representations (ICLR 2023).
+        Vaswani, A., Shazeer, N., Parmar, N., Uszkoreit, J., Jones, L., Gomez,
+        A. N., Kaiser, Ł., & Polosukhin, I. (2017). Attention Is All You Need.
+        Advances in Neural Information Processing Systems (NeurIPS 2017), 30.
+        Paszke, A., et al. (2019). PyTorch. NeurIPS 32.
+
+    Porting:
+        Native Deep ++ Python implementation paired with the thin ``reticulate``
+        adapter ``ts_patchtst`` in ``daltoolboxdp``. Fidelity: exact parity to
+        ``1e-7`` between Python and R; one-step/multi-step orchestration comes
+        from ``TsRegSW``.
+    """
+
+    def __init__(
+        self, preprocess=None, input_size: int | None = None, input_map=None,
+        in_channels: int = 1, sequence_length: int | None = None,
+        patch_len: int = 2, stride: int | None = None, d_model: int = 16,
+        nhead: int = 2, num_layers: int = 2, dim_feedforward: int = 32,
+        dropout: float = 0.0, activation: str = "gelu", epochs: int = 100,
+        learning_rate: float = 0.001, lr: float | None = None,
+        validation_strategy: str = "static", stopping_rule: str = "none",
+        negative_slope: float = 0.01, val_ratio: float = 0.33,
+        batch_size: int = 1, patience: int = 3, min_delta: float = 0.0,
+        sma_window: int = 30, ema_alpha: float = 0.2, test_window: int = 30,
+        p_value: float = 0.05, reshuffle_freq: int = 1,
+        random_state: int | None = None, device: str | None = None,
+        incremental: bool = True,
+    ) -> None:
+        TsRegSW.__init__(self, preprocess, input_size, input_map)
+        if int(in_channels) <= 0:
+            raise ValueError("in_channels must be positive")
+        if int(patch_len) <= 0:
+            raise ValueError("patch_len must be positive")
+        if stride is not None and int(stride) <= 0:
+            raise ValueError("stride must be positive")
+        if int(d_model) <= 0:
+            raise ValueError("d_model must be positive")
+        if int(nhead) <= 0:
+            raise ValueError("nhead must be positive")
+        if int(d_model) % int(nhead) != 0:
+            raise ValueError("d_model must be divisible by nhead")
+        if int(num_layers) <= 0:
+            raise ValueError("num_layers must be positive")
+        if int(dim_feedforward) <= 0:
+            raise ValueError("dim_feedforward must be positive")
+        if not 0.0 <= float(dropout) < 1.0:
+            raise ValueError("dropout must be in [0, 1)")
+        act = str(activation).lower()
+        if act not in {"relu", "gelu"}:
+            raise ValueError("activation must be one of {'relu', 'gelu'}")
+        self.in_channels = int(in_channels)
+        self.sequence_length = None if sequence_length is None else int(sequence_length)
+        self.patch_len = int(patch_len)
+        self.stride = max(1, int(patch_len) // 2) if stride is None else int(stride)
+        self.d_model = int(d_model)
+        self.nhead = int(nhead)
+        self.num_layers = int(num_layers)
+        self.dim_feedforward = int(dim_feedforward)
+        self.dropout = float(dropout)
+        self.activation = act
+        self.negative_slope = float(negative_slope)
+        self._initialize_training(
+            epochs=epochs, learning_rate=learning_rate, lr=lr,
+            validation_strategy=validation_strategy, stopping_rule=stopping_rule,
+            val_ratio=val_ratio, batch_size=batch_size, patience=patience,
+            min_delta=min_delta, sma_window=sma_window, ema_alpha=ema_alpha,
+            test_window=test_window, p_value=p_value, reshuffle_freq=reshuffle_freq,
+            random_state=random_state, device=device, incremental=incremental,
+        )
+
+    def _shape(self, input_size: int) -> tuple[int, int]:
+        if input_size % self.in_channels != 0:
+            raise ValueError("input_size must be divisible by in_channels")
+        inferred = input_size // self.in_channels
+        length = inferred if self.sequence_length is None else self.sequence_length
+        if length * self.in_channels != input_size:
+            raise ValueError("input_size must equal in_channels * sequence_length")
+        if length < self.patch_len:
+            raise ValueError("sequence_length must be at least patch_len")
+        return self.in_channels, length
+
+    def _build_network(self, input_size: int) -> nn.Module:
+        channels, length = self._shape(input_size)
+        return _PatchTstNetwork(
+            channels, length, self.patch_len, self.stride, self.d_model,
+            self.nhead, self.num_layers, self.dim_feedforward, self.dropout,
+            self.activation,
+        )
+
+    def _reshape_features(self, values: np.ndarray) -> torch.Tensor:
+        channels, length = self._shape(values.shape[1])
+        return torch.from_numpy(values).reshape(len(values), channels, length)

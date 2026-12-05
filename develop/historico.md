@@ -296,3 +296,26 @@
   `daltoolboxdp/develop/parity/timeseries_reticulate.R` exato a `1e-7` e `R CMD check --no-manual` OK.
 - `python -m build`, `twine check` e smoke test da wheel `1.3.707` em venv CPU limpo validados;
   publicada no PyPI e integrada ao `main` de ambos os repositórios com autorização explícita.
+
+## PatchTST para séries temporais (`TsPatchTst` / `ts_patchtst`) — 1.4.707 (2026-12-05)
+
+- Implementada a classe `TsPatchTst` (com `_PatchTstNetwork`, segmentação em patches temporais
+  com end-padding replicado, codificação posicional aprendível, independência de canais sobre
+  encoder Transformer compartilhado e cabeça linear) sobre `(_TorchTsMixin, TsRegSW)` em
+  `src/pydaltoolboxdp/timeseries.py` e exportada em `src/pydaltoolboxdp/__init__.py`, com CPU
+  por padrão, `random_state`, validação/early stopping, aprendizado incremental
+  (`incremental=True` por padrão) e docstring completa com teoria, `References:` (Nie et al.
+  2023; Vaswani et al. 2017; Paszke et al. 2019) e `Porting:`.
+- Adicionados testes de contrato (`TsRegSW` one-step e multi-step), reprodutibilidade (`seed`),
+  validação de hiperparâmetros e comprimento de patch, invariantes científicos (independência de
+  canais no encoder Transformer, contagem exata de patches com padding e queda de loss) e
+  aprendizado incremental em `tests/test_timeseries.py` e `tests/test_incremental.py`; `ruff
+  check .` e 99 testes em `pytest` passaram.
+- Criados e renderizados os exemplos Python `notebooks/timeseries/12-ts-patchtst.md` e
+  `notebooks/multivariate/07-ts-patchtst-mv.md` (e respectivos `README.md`) sob `examples/`.
+- Implementado o adaptador S3 fino `ts_patchtst` em `daltoolboxdp` (`1.7.707`, requerendo
+  `pydaltoolboxdp>=1.4.707`), com `man/ts_patchtst.Rd`, `NAMESPACE`, testes incrementais em
+  `tests/testthat/test-incremental.R` (30/30 PASS), exemplos R univariado e multivariado, gate
+  `daltoolboxdp/develop/parity/timeseries_reticulate.R` exato a `1e-7` e `R CMD check --no-manual` OK.
+- `python -m build`, `twine check` e smoke test da wheel `1.4.707` em venv CPU limpo validados;
+  publicada no PyPI e integrada ao `main` de ambos os repositórios com autorização explícita.

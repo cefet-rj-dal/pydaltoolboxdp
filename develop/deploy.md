@@ -52,6 +52,11 @@ Nenhuma publicação ocorre sem autorização explícita do Eduardo.
   `ruff`, 94 testes em `pytest`, gate `reticulate` exato a `1e-7`, `R CMD check --no-manual`
   OK, `twine check` e smoke test da wheel em venv CPU limpo validados antes do upload
   autorizado ao PyPI em 2026-12-04.
+- `1.4.707` — adiciona `TsPatchTst` (PatchTST com patches temporais, independência de
+  canais e `incremental=True` por padrão), pareada com `daltoolboxdp 1.7.707`
+  (`ts_patchtst`); `ruff`, 99 testes em `pytest`, gate `reticulate` exato a `1e-7`,
+  `R CMD check --no-manual` OK, `twine check` e smoke test da wheel em venv CPU limpo
+  validados antes do upload autorizado ao PyPI em 2026-12-05.
 
 Checklist por release:
 

@@ -21,17 +21,6 @@ Boeing (`1.1.707`, `1.2.707`, ...), nasce em `pydaltoolboxdp` com adaptador fino
 incremental (`incremental=True` quando aplicável), exemplos alinhados R↔Python, gate
 `reticulate` a `1e-7` e `References:` completas na docstring da classe.
 
-### `1.4.707` — `TsPatchTst` / `ts_patchtst` (Séries temporais, base `TsRegSW`)
-- **Escopo:** Transformer baseado em patches temporais com independência de canais para
-  previsão de horizontes mais longos.
-- **Referências:**
-  - Nie, Y., Nguyen, N. H., Sinthong, P., & Kalagnanam, J. (2023). *A Time Series is Worth
-    64 Words: Long-term Forecasting with Transformers*. International Conference on Learning
-    Representations (ICLR 2023).
-  - Vaswani, A., Shazeer, N., Parmar, N., Uszkoreit, J., Jones, L., Gomez, A. N., Kaiser, Ł.,
-    & Polosukhin, I. (2017). *Attention Is All You Need*. Advances in Neural Information
-    Processing Systems (NeurIPS 2017), 30.
-
 ### `1.5.707` — `TorchTabResnet` / `torch_tab_resnet` (Tabular, bases `Classification` / `Regression`)
 - **Escopo:** arquitetura ResNet tabular com blocos residuais densos, normalização e dropout
   como baseline profundo moderno para dados tabulares.

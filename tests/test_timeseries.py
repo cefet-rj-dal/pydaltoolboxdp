@@ -4,7 +4,7 @@ import pytest
 import torch
 from pytspredit import TsRegSW
 
-from pydaltoolboxdp import TorchTsMlp, TsConv1D, TsGru, TsLstm, TsNbeats, TsTcn
+from pydaltoolboxdp import TorchTsMlp, TsConv1D, TsGru, TsLstm, TsNbeats, TsPatchTst, TsTcn
 
 
 @pytest.fixture
@@ -45,6 +45,10 @@ def lagged_data():
             input_size=4, stack_types=("generic", "generic"), num_blocks=2,
             num_layers=2, hidden_size=8, epochs=2, batch_size=2, random_state=163,
         ),
+        lambda: TsPatchTst(
+            input_size=4, patch_len=2, stride=1, d_model=8, nhead=2,
+            num_layers=1, dim_feedforward=16, epochs=2, batch_size=2, random_state=179,
+        ),
     ],
 )
 def test_forecasters_implement_tsregsw_one_and_multi_step(factory, lagged_data):
@@ -84,6 +88,10 @@ def test_forecasters_implement_tsregsw_one_and_multi_step(factory, lagged_data):
         lambda: TsNbeats(
             input_size=4, stack_types=("trend", "seasonality"), num_blocks=2,
             num_layers=2, hidden_size=8, epochs=2, batch_size=2, random_state=167,
+        ),
+        lambda: TsPatchTst(
+            input_size=4, patch_len=2, stride=2, d_model=8, nhead=2,
+            num_layers=1, dim_feedforward=16, epochs=2, batch_size=2, random_state=181,
         ),
     ],
 )
@@ -299,3 +307,79 @@ def test_nbeats_interpretable_decomposition_and_weight_sharing():
     np.testing.assert_allclose(
         total.numpy(), (components[0] + components[1]).numpy(), atol=1e-7
     )
+
+
+def test_patchtst_validates_hyperparameters_and_patch_length(lagged_data):
+    x, y = lagged_data
+    with pytest.raises(ValueError, match="in_channels"):
+        TsPatchTst(input_size=4, in_channels=0)
+    with pytest.raises(ValueError, match="patch_len"):
+        TsPatchTst(input_size=4, patch_len=0)
+    with pytest.raises(ValueError, match="stride"):
+        TsPatchTst(input_size=4, stride=0)
+    with pytest.raises(ValueError, match="divisible"):
+        TsPatchTst(input_size=4, d_model=10, nhead=3)
+    with pytest.raises(ValueError, match="num_layers"):
+        TsPatchTst(input_size=4, num_layers=0)
+    with pytest.raises(ValueError, match="dim_feedforward"):
+        TsPatchTst(input_size=4, dim_feedforward=0)
+    with pytest.raises(ValueError, match="dropout"):
+        TsPatchTst(input_size=4, dropout=1.0)
+    with pytest.raises(ValueError, match="activation"):
+        TsPatchTst(input_size=4, activation="tanh")
+    with pytest.raises(ValueError, match="patch_len"):
+        TsPatchTst(input_size=4, patch_len=6, epochs=1).fit(x, y)
+
+
+def test_patchtst_channel_independence_patching_and_learning():
+    t = np.linspace(0.0, 2.0 * np.pi, 36, dtype=np.float32)
+    series = np.sin(t)
+    x = pd.DataFrame(
+        [series[i : i + 6] for i in range(30)],
+        columns=["t6", "t5", "t4", "t3", "t2", "t1"],
+    )
+    y = series[6:]
+
+    single_ch = TsPatchTst(
+        input_size=6,
+        in_channels=1,
+        patch_len=3,
+        stride=2,
+        d_model=8,
+        nhead=2,
+        num_layers=1,
+        dim_feedforward=16,
+        epochs=15,
+        batch_size=8,
+        learning_rate=0.02,
+        validation_strategy="static",
+        stopping_rule="patience",
+        patience=5,
+        random_state=191,
+    ).fit(x, y)
+
+    # For L=6, patch_len=3, stride=2: remainder=(6-3)%2=1 -> pad=1 -> padded=7 -> 3 patches
+    assert single_ch.network.num_patches == 3
+    assert single_ch.train_loss_[-1] < single_ch.train_loss_[0]
+
+    # Channel independence: Transformer encoder shares exact parameter count across channels
+    x_multi = pd.concat([x, x], axis=1)
+    x_multi.columns = [f"c{i}" for i in range(12)]
+    multi_ch = TsPatchTst(
+        input_size=12,
+        in_channels=2,
+        patch_len=3,
+        stride=2,
+        d_model=8,
+        nhead=2,
+        num_layers=1,
+        dim_feedforward=16,
+        epochs=1,
+        batch_size=8,
+        random_state=191,
+    ).fit(x_multi, y)
+
+    enc_single = sum(p.numel() for p in single_ch.network.encoder.parameters())
+    enc_multi = sum(p.numel() for p in multi_ch.network.encoder.parameters())
+    assert enc_single == enc_multi
+    assert multi_ch.network.head.in_features == 2 * single_ch.network.head.in_features

@@ -11,7 +11,7 @@ from .events import HanAutoencoder, HcpWaypoint
 from .recurrent import AutoencLstmE, AutoencLstmEd
 from .stacked import AutoencStackedE, AutoencStackedEd
 from .supervised import SkclaGb, TorchClaMlp, TorchRegMlp
-from .timeseries import TorchTsMlp, TsConv1D, TsGru, TsLstm, TsNbeats, TsTcn
+from .timeseries import TorchTsMlp, TsConv1D, TsGru, TsLstm, TsNbeats, TsPatchTst, TsTcn
 from .variational import AutoencVariationalE, AutoencVariationalEd
 
 __all__ = [
@@ -39,6 +39,7 @@ __all__ = [
     "TsGru",
     "TsLstm",
     "TsNbeats",
+    "TsPatchTst",
     "TsTcn",
 ]
-__version__ = "1.3.707"
+__version__ = "1.4.707"
