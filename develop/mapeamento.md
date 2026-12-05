@@ -24,7 +24,8 @@ Legenda: ✅ implementado · 🔜 próximo · ⬜ planejado · 🗑 redundante/r
 |---|---|---|---|
 | `skcla_gb` | `SkclaGb` | `Classification` | ✅ 0.4.0 local (ponte R e paridade) |
 | `torch_cla_mlp` | `TorchClaMlp` | `Classification` | ✅ 0.4.0 local (ponte R e paridade) |
-| `torch_reg_mlp` | `TorchRegMlp` | `Regression` | ✅ 0.4.0 local (ponte R e paridade) |
+| `torch_reg_mlp` | `TorchRegMlp` | `Regression` | ✅ 0.4.0 publicada (ponte R e paridade) |
+| `torch_tab_resnet` | `TorchTabResnet` | `Classification` / `Regression` | ✅ 1.5.707 publicada (ponte R e paridade) |
 | `skcla_knn` | `ClaKnn` (pydaltoolbox) | — | 🗑 removido do DP em 0.4.0 |
 | `skcla_nb` | `ClaNb` (pydaltoolbox) | — | 🗑 removido do DP em 0.4.0 |
 | `skcla_svc` | `ClaSvm` (pydaltoolbox) | — | 🗑 removido do DP em 0.4.0 |
@@ -62,8 +63,8 @@ o adaptador S3/reticulate e Python exercita diretamente a implementação compar
 |---|---|---|---|
 | autoencoders base | `autoencoder/01`--`07`, `11`--`17` | `autoencoder/01`--`07`, `11`--`17` | 14 ↔ 14 |
 | early stopping de autoencoder | `autoencoder/21`, `22` | `autoencoder/21`, `22` | 2 ↔ 2 |
-| classificação | `classification/05`, `07`, `08` | `classification/01`, `02`, `03` | 3 ↔ 3 |
-| regressão | `regression/01`--`03` | `regression/01`--`03` | 3 ↔ 3; Boston no R e diabetes no Python são documentados |
+| classificação | `classification/05`--`10` | `classification/01`--`06` | 6 ↔ 6 |
+| regressão | `regression/01`--`05` | `regression/01`--`05` | 5 ↔ 5; Boston no R e diabetes no Python são documentados |
 | representação e previsão TS | `timeseries/01`, `02`, `11`--`17`, `21`--`23` | `timeseries/04`, `05`, `01`--`03`, `06`--`12` | 12 ↔ 12 |
 | previsão multivariada | `multivariate/16`--`22` | `multivariate/01`--`07` | 7 ↔ 7 |
 | ambiente | `gpu/00` | `gpu/00` | 1 ↔ 1 |

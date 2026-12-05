@@ -26,7 +26,7 @@ from ._training import (
     validate_training_options,
 )
 
-__all__ = ["SkclaGb", "TorchClaMlp", "TorchRegMlp"]
+__all__ = ["SkclaGb", "TorchClaMlp", "TorchRegMlp", "TorchTabResnet"]
 
 
 class SkclaGb(SklearnClassification):
@@ -569,6 +569,398 @@ class TorchRegMlp(_TorchMlpMixin, Regression):
         )
 
     def fit(self, data, **kwargs) -> TorchRegMlp:
+        frame = pd.DataFrame(data)
+        if self.attribute not in frame.columns:
+            raise ValueError(f"attribute '{self.attribute}' not found in data")
+        frame = self._prepare_fit(frame)
+        inferred = len(self.x)
+        if self.input_size is None:
+            self.input_size = inferred
+        elif self.input_size != inferred:
+            raise ValueError(
+                f"input_size is {self.input_size}, but fitted data has {inferred} predictors"
+            )
+        features = torch.from_numpy(
+            frame[self.x].to_numpy(dtype=np.float32, copy=True)
+        )
+        targets = torch.from_numpy(
+            frame[self.attribute].to_numpy(dtype=np.float32, copy=True).reshape(-1, 1)
+        )
+        self._train(
+            features,
+            targets,
+            nn.MSELoss(),
+            incremental=kwargs.get("incremental"),
+            epochs=kwargs.get("epochs"),
+        )
+        return self
+
+    def predict(self, data, **kwargs) -> np.ndarray:
+        features = self._prediction_features(data).to(self.device_)
+        self.model.eval()
+        with torch.no_grad():
+            return self.model(features).squeeze(-1).cpu().numpy()
+
+
+class _TabResnetBlock(nn.Module):
+    def __init__(
+        self,
+        d_block: int,
+        d_hidden: int,
+        *,
+        dropout: float,
+        residual_dropout: float,
+        normalization: str,
+        activation_name: str,
+        negative_slope: float,
+    ) -> None:
+        super().__init__()
+        layers: list[nn.Module] = []
+        norm = _normalization(normalization, d_block)
+        if norm is not None:
+            layers.append(norm)
+        layers.append(nn.Linear(int(d_block), int(d_hidden)))
+        layers.append(activation(activation_name, negative_slope))
+        if float(dropout) > 0.0:
+            layers.append(nn.Dropout(float(dropout)))
+        layers.append(nn.Linear(int(d_hidden), int(d_block)))
+        if float(residual_dropout) > 0.0:
+            layers.append(nn.Dropout(float(residual_dropout)))
+        self.block = nn.Sequential(*layers)
+
+    def forward(self, values: torch.Tensor) -> torch.Tensor:
+        return values + self.block(values)
+
+
+class _TabResnetNetwork(nn.Module):
+    def __init__(
+        self,
+        input_size: int,
+        d_block: int,
+        num_blocks: int,
+        d_hidden: int,
+        output_size: int,
+        *,
+        dropout: float,
+        residual_dropout: float,
+        activation_name: str,
+        output_activation: str,
+        normalization: str,
+        init_method: str,
+        negative_slope: float,
+    ) -> None:
+        super().__init__()
+        self.input_projection = nn.Linear(int(input_size), int(d_block))
+        self.blocks = nn.ModuleList(
+            [
+                _TabResnetBlock(
+                    d_block,
+                    d_hidden,
+                    dropout=dropout,
+                    residual_dropout=residual_dropout,
+                    normalization=normalization,
+                    activation_name=activation_name,
+                    negative_slope=negative_slope,
+                )
+                for _ in range(int(num_blocks))
+            ]
+        )
+        head_layers: list[nn.Module] = []
+        head_norm = _normalization(normalization, d_block)
+        if head_norm is not None:
+            head_layers.append(head_norm)
+        head_layers.append(activation(activation_name, negative_slope))
+        head_layers.append(nn.Linear(int(d_block), int(output_size)))
+        if output_activation.lower() not in {"none", "identity"}:
+            head_layers.append(activation(output_activation, negative_slope))
+        self.head = nn.Sequential(*head_layers)
+        self.apply(lambda module: _initialize(module, init_method))
+
+    def forward(self, values: torch.Tensor) -> torch.Tensor:
+        hidden = self.input_projection(values)
+        for block in self.blocks:
+            hidden = block(hidden)
+        return self.head(hidden)
+
+
+class TorchTabResnet(_TorchMlpMixin):
+    """Tabular ResNet classifier and regressor with dense residual blocks.
+
+    Implements the tabular ResNet architecture (Gorishniy et al., 2021): an
+    initial linear projection followed by ``num_blocks`` pre-normalized dense
+    residual blocks (``Norm -> Linear -> Activation -> Dropout -> Linear ->
+    ResidualDropout + skip``) and a prediction head. When ``slevels`` is
+    provided, the instance specializes ``pydaltoolbox.Classification`` and
+    returns class probabilities in ``slevels`` order; when ``slevels`` is
+    ``None``, it specializes ``pydaltoolbox.Regression`` and returns numeric
+    predictions. Supports CPU by default, validation/early stopping, and
+    incremental learning (``incremental=True`` by default).
+
+    References:
+        Gorishniy, Y., Rubachev, I., Khrulkov, V., & Babenko, A. (2021).
+        Revisiting Deep Learning Models for Tabular Data. Advances in Neural
+        Information Processing Systems (NeurIPS 2021), 34.
+        He, K., Zhang, X., Ren, S., & Sun, J. (2016). Deep Residual Learning
+        for Image Recognition. Proceedings of the IEEE/CVF Conference on
+        Computer Vision and Pattern Recognition (CVPR 2016), pp. 770–778.
+        Paszke, A., et al. (2019). PyTorch. NeurIPS 32.
+
+    Porting:
+        Native Deep ++ Python implementation paired with the thin ``reticulate``
+        adapter ``torch_tab_resnet`` in ``daltoolboxdp``. Fidelity: exact parity
+        to ``1e-7`` between Python and R for both classification and regression.
+    """
+
+    def __new__(cls, attribute: str, slevels: Sequence | None = None, *args, **kwargs):
+        if cls is TorchTabResnet:
+            target = _TorchClaTabResnet if slevels is not None else _TorchRegTabResnet
+            return super().__new__(target)
+        return super().__new__(cls)
+
+    def _initialize_resnet(
+        self,
+        *,
+        input_size: int | None,
+        d_block: int,
+        num_blocks: int,
+        d_hidden: int | None,
+        output_size: int,
+        dropout: float,
+        residual_dropout: float | None,
+        activation_name: str,
+        output_activation: str,
+        normalization: str,
+        init_method: str,
+        epochs: int,
+        learning_rate: float,
+        lr: float | None,
+        validation_strategy: str,
+        stopping_rule: str,
+        negative_slope: float,
+        val_ratio: float,
+        batch_size: int,
+        patience: int,
+        min_delta: float,
+        sma_window: int,
+        ema_alpha: float,
+        test_window: int,
+        p_value: float,
+        weight_decay: float,
+        reshuffle_freq: int,
+        random_state: int | None,
+        device: str | None,
+        incremental: bool = True,
+    ) -> None:
+        if int(d_block) <= 0:
+            raise ValueError("d_block must be positive")
+        if int(num_blocks) <= 0:
+            raise ValueError("num_blocks must be positive")
+        hidden = int(d_block) if d_hidden is None else int(d_hidden)
+        if hidden <= 0:
+            raise ValueError("d_hidden must be positive")
+        res_drop = float(dropout) if residual_dropout is None else float(residual_dropout)
+        if not 0.0 <= res_drop < 1.0:
+            raise ValueError("residual_dropout must be in [0, 1)")
+        self.d_block = int(d_block)
+        self.num_blocks = int(num_blocks)
+        self.d_hidden = hidden
+        self.residual_dropout = res_drop
+        self._initialize_mlp(
+            input_size=input_size,
+            hidden_sizes=[self.d_block],
+            output_size=output_size,
+            dropout=dropout,
+            activation_name=activation_name,
+            output_activation=output_activation,
+            normalization=normalization,
+            init_method=init_method,
+            epochs=epochs,
+            learning_rate=learning_rate,
+            lr=lr,
+            validation_strategy=validation_strategy,
+            stopping_rule=stopping_rule,
+            negative_slope=negative_slope,
+            val_ratio=val_ratio,
+            batch_size=batch_size,
+            patience=patience,
+            min_delta=min_delta,
+            sma_window=sma_window,
+            ema_alpha=ema_alpha,
+            test_window=test_window,
+            p_value=p_value,
+            weight_decay=weight_decay,
+            reshuffle_freq=reshuffle_freq,
+            random_state=random_state,
+            device=device,
+            incremental=incremental,
+        )
+
+    def _build_model(self) -> None:
+        self._seed()
+        self.device_ = torch.device(self.device)
+        self.model = _TabResnetNetwork(
+            self.input_size,
+            self.d_block,
+            self.num_blocks,
+            self.d_hidden,
+            self.output_size,
+            dropout=self.dropout,
+            residual_dropout=self.residual_dropout,
+            activation_name=self.activation,
+            output_activation=self.output_activation,
+            normalization=self.normalization,
+            init_method=self.init_method,
+            negative_slope=self.negative_slope,
+        ).float().to(self.device_)
+        self.network = self.model
+
+
+class _TorchClaTabResnet(TorchTabResnet, Classification):
+    def __init__(
+        self,
+        attribute: str,
+        slevels: Sequence,
+        input_size: int | None = None,
+        d_block: int = 64,
+        num_blocks: int = 2,
+        d_hidden: int | None = None,
+        num_classes: int | None = None,
+        dropout: float = 0.2,
+        residual_dropout: float | None = None,
+        activation: str = "relu",
+        output_activation: str = "none",
+        normalization: str = "layer",
+        init_method: str = "default",
+        epochs: int = 100,
+        learning_rate: float = 0.001,
+        lr: float | None = None,
+        validation_strategy: str = "static",
+        stopping_rule: str = "none",
+        negative_slope: float = 0.01,
+        val_ratio: float = 0.33,
+        batch_size: int = 1,
+        patience: int = 3,
+        min_delta: float = 0.0,
+        sma_window: int = 30,
+        ema_alpha: float = 0.2,
+        test_window: int = 30,
+        p_value: float = 0.05,
+        weight_decay: float = 0.0,
+        reshuffle_freq: int = 1,
+        random_state: int | None = None,
+        device: str | None = None,
+        incremental: bool = True,
+    ) -> None:
+        Classification.__init__(self, attribute, slevels)
+        class_count = len(self.slevels) if num_classes is None else int(num_classes)
+        if class_count != len(self.slevels):
+            raise ValueError("num_classes must match the number of slevels")
+        self.num_classes = class_count
+        self.classes_ = list(self.slevels)
+        self.task = "classification"
+        self._initialize_resnet(
+            input_size=input_size, d_block=d_block, num_blocks=num_blocks,
+            d_hidden=d_hidden, output_size=class_count, dropout=dropout,
+            residual_dropout=residual_dropout, activation_name=activation,
+            output_activation="none", normalization=normalization,
+            init_method=init_method, epochs=epochs, learning_rate=learning_rate,
+            lr=lr, validation_strategy=validation_strategy,
+            stopping_rule=stopping_rule, negative_slope=negative_slope,
+            val_ratio=val_ratio, batch_size=batch_size, patience=patience,
+            min_delta=min_delta, sma_window=sma_window, ema_alpha=ema_alpha,
+            test_window=test_window, p_value=p_value, weight_decay=weight_decay,
+            reshuffle_freq=reshuffle_freq, random_state=random_state,
+            device=device, incremental=incremental,
+        )
+
+    def fit(self, data, **kwargs) -> _TorchClaTabResnet:
+        frame = self._prepare_classification_data(data)
+        inferred = len(self.x)
+        if self.input_size is None:
+            self.input_size = inferred
+        elif self.input_size != inferred:
+            raise ValueError(
+                f"input_size is {self.input_size}, but fitted data has {inferred} predictors"
+            )
+        features = torch.from_numpy(
+            frame[self.x].to_numpy(dtype=np.float32, copy=True)
+        )
+        mapping = {label: index for index, label in enumerate(self.slevels)}
+        targets = torch.tensor(
+            [mapping[value] for value in frame[self.attribute].astype(object)],
+            dtype=torch.long,
+        )
+        self._train(
+            features,
+            targets,
+            nn.CrossEntropyLoss(),
+            incremental=kwargs.get("incremental"),
+            epochs=kwargs.get("epochs"),
+        )
+        return self
+
+    def predict(self, data, **kwargs) -> pd.DataFrame:
+        features = self._prediction_features(data).to(self.device_)
+        self.model.eval()
+        with torch.no_grad():
+            scores = functional.softmax(self.model(features), dim=-1).cpu().numpy()
+        return pd.DataFrame(scores, columns=[str(level) for level in self.slevels])
+
+
+class _TorchRegTabResnet(TorchTabResnet, Regression):
+    def __init__(
+        self,
+        attribute: str,
+        slevels: Sequence | None = None,
+        input_size: int | None = None,
+        d_block: int = 64,
+        num_blocks: int = 2,
+        d_hidden: int | None = None,
+        num_classes: int | None = None,
+        dropout: float = 0.2,
+        residual_dropout: float | None = None,
+        activation: str = "relu",
+        output_activation: str = "none",
+        normalization: str = "layer",
+        init_method: str = "default",
+        epochs: int = 100,
+        learning_rate: float = 0.001,
+        lr: float | None = None,
+        validation_strategy: str = "static",
+        stopping_rule: str = "none",
+        negative_slope: float = 0.01,
+        val_ratio: float = 0.33,
+        batch_size: int = 1,
+        patience: int = 3,
+        min_delta: float = 0.0,
+        sma_window: int = 30,
+        ema_alpha: float = 0.2,
+        test_window: int = 30,
+        p_value: float = 0.05,
+        weight_decay: float = 0.0,
+        reshuffle_freq: int = 1,
+        random_state: int | None = None,
+        device: str | None = None,
+        incremental: bool = True,
+    ) -> None:
+        Regression.__init__(self, attribute)
+        self.task = "regression"
+        self._initialize_resnet(
+            input_size=input_size, d_block=d_block, num_blocks=num_blocks,
+            d_hidden=d_hidden, output_size=1, dropout=dropout,
+            residual_dropout=residual_dropout, activation_name=activation,
+            output_activation=output_activation, normalization=normalization,
+            init_method=init_method, epochs=epochs, learning_rate=learning_rate,
+            lr=lr, validation_strategy=validation_strategy,
+            stopping_rule=stopping_rule, negative_slope=negative_slope,
+            val_ratio=val_ratio, batch_size=batch_size, patience=patience,
+            min_delta=min_delta, sma_window=sma_window, ema_alpha=ema_alpha,
+            test_window=test_window, p_value=p_value, weight_decay=weight_decay,
+            reshuffle_freq=reshuffle_freq, random_state=random_state,
+            device=device, incremental=incremental,
+        )
+
+    def fit(self, data, **kwargs) -> _TorchRegTabResnet:
         frame = pd.DataFrame(data)
         if self.attribute not in frame.columns:
             raise ValueError(f"attribute '{self.attribute}' not found in data")

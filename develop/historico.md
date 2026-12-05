@@ -319,3 +319,26 @@
   `daltoolboxdp/develop/parity/timeseries_reticulate.R` exato a `1e-7` e `R CMD check --no-manual` OK.
 - `python -m build`, `twine check` e smoke test da wheel `1.4.707` em venv CPU limpo validados;
   publicada no PyPI e integrada ao `main` de ambos os repositórios com autorização explícita.
+
+## Tabular ResNet (`TorchTabResnet` / `torch_tab_resnet`) — 1.5.707 (2026-12-05)
+
+- Implementada a classe `TorchTabResnet` (com `_TabResnetBlock` pré-normalizado e
+  `_TabResnetNetwork`, despachando para `_TorchClaTabResnet(Classification)` quando `slevels` é
+  informado e `_TorchRegTabResnet(Regression)` quando `slevels=None`) em
+  `src/pydaltoolboxdp/supervised.py` e exportada em `src/pydaltoolboxdp/__init__.py`, com CPU
+  por padrão, `random_state`, validação/early stopping, aprendizado incremental
+  (`incremental=True` por padrão) e docstring completa com teoria, `References:` (Gorishniy et
+  al. 2021; He et al. 2016; Paszke et al. 2019) e `Porting:`.
+- Adicionados testes de contrato `Classification`/`Regression`, reprodutibilidade (`seed`),
+  validação de hiperparâmetros, invariante científico da conexão residual (zerar o ramo residual
+  torna o bloco uma identidade exata) e aprendizado incremental em `tests/test_supervised.py` e
+  `tests/test_incremental.py`; `ruff check .` e 103 testes em `pytest` passaram.
+- Criados e renderizados os exemplos Python `notebooks/classification/06-torch-tab-resnet.md` e
+  `notebooks/regression/05-torch-tab-resnet.md` (e respectivos `README.md`) sob `examples/`.
+- Implementado o adaptador S3 fino `torch_tab_resnet` em `daltoolboxdp` (`1.8.707`, requerendo
+  `pydaltoolboxdp>=1.5.707`), com `man/torch_tab_resnet.Rd`, `NAMESPACE`, testes incrementais em
+  `tests/testthat/test-incremental.R` (34/34 PASS), exemplos R de classificação e regressão,
+  gate `daltoolboxdp/develop/parity/supervised_reticulate.R` exato a `1e-7` e
+  `R CMD check --no-manual` OK.
+- `python -m build`, `twine check` e smoke test da wheel `1.5.707` em venv CPU limpo validados;
+  publicada no PyPI e integrada ao `main` de ambos os repositórios com autorização explícita.

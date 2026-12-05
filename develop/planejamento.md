@@ -21,17 +21,6 @@ Boeing (`1.1.707`, `1.2.707`, ...), nasce em `pydaltoolboxdp` com adaptador fino
 incremental (`incremental=True` quando aplicável), exemplos alinhados R↔Python, gate
 `reticulate` a `1e-7` e `References:` completas na docstring da classe.
 
-### `1.5.707` — `TorchTabResnet` / `torch_tab_resnet` (Tabular, bases `Classification` / `Regression`)
-- **Escopo:** arquitetura ResNet tabular com blocos residuais densos, normalização e dropout
-  como baseline profundo moderno para dados tabulares.
-- **Referências:**
-  - Gorishniy, Y., Rubachev, I., Khrulkov, V., & Babenko, A. (2021). *Revisiting Deep
-    Learning Models for Tabular Data*. Advances in Neural Information Processing Systems
-    (NeurIPS 2021), 34.
-  - He, K., Zhang, X., Ren, S., & Sun, J. (2016). *Deep Residual Learning for Image
-    Recognition*. Proceedings of the IEEE/CVF Conference on Computer Vision and Pattern
-    Recognition (CVPR 2016), pp. 770–778.
-
 ### `1.6.707` — `TorchTabFtTransformer` / `torch_tab_fttransformer` (Tabular, bases `Classification` / `Regression`)
 - **Escopo:** Feature Tokenizer + Transformer para dados tabulares mistos (numéricos e
   categóricos).

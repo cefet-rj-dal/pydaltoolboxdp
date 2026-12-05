@@ -57,6 +57,11 @@ Nenhuma publicação ocorre sem autorização explícita do Eduardo.
   (`ts_patchtst`); `ruff`, 99 testes em `pytest`, gate `reticulate` exato a `1e-7`,
   `R CMD check --no-manual` OK, `twine check` e smoke test da wheel em venv CPU limpo
   validados antes do upload autorizado ao PyPI em 2026-12-05.
+- `1.5.707` — adiciona `TorchTabResnet` (ResNet tabular para classificação e regressão com
+  `incremental=True` por padrão), pareada com `daltoolboxdp 1.8.707` (`torch_tab_resnet`);
+  `ruff`, 103 testes em `pytest`, gate `reticulate` exato a `1e-7`, `R CMD check
+  --no-manual` OK, `twine check` e smoke test da wheel em venv CPU limpo validados antes
+  do upload autorizado ao PyPI em 2026-12-05.
 
 Checklist por release:
 

@@ -1,9 +1,10 @@
 import numpy as np
 import pandas as pd
 import pytest
+import torch
 from pydaltoolbox import Classification, Regression
 
-from pydaltoolboxdp import SkclaGb, TorchClaMlp, TorchRegMlp
+from pydaltoolboxdp import SkclaGb, TorchClaMlp, TorchRegMlp, TorchTabResnet
 
 
 @pytest.fixture
@@ -83,3 +84,66 @@ def test_torch_regressor_validation_and_stopping(regression_data):
 
     assert model.val_loss_hist
     assert model.epochs_done <= 8
+
+
+def test_tab_resnet_classification_contract_and_seed(classification_data):
+    options = {
+        "d_block": 8, "num_blocks": 2, "dropout": 0.0, "normalization": "layer",
+        "epochs": 4, "batch_size": 6, "learning_rate": 0.01, "random_state": 41,
+    }
+    first = TorchTabResnet("class", ["yes", "no"], **options).fit(classification_data)
+    second = TorchTabResnet("class", ["yes", "no"], **options).fit(classification_data)
+    prediction = first.predict(classification_data)
+
+    assert isinstance(first, TorchTabResnet)
+    assert isinstance(first, Classification)
+    assert first.input_size == 3
+    assert list(prediction.columns) == ["yes", "no"]
+    np.testing.assert_allclose(prediction.sum(axis=1), 1.0, atol=1e-6)
+    np.testing.assert_allclose(prediction, second.predict(classification_data), atol=1e-7)
+    np.testing.assert_allclose(first.train_loss_hist, second.train_loss_hist, atol=1e-7)
+
+
+def test_tab_resnet_regression_contract_early_stopping_and_skip_identity(regression_data):
+    options = {
+        "d_block": 8, "num_blocks": 2, "d_hidden": 12, "dropout": 0.0,
+        "normalization": "layer", "epochs": 15, "batch_size": 6,
+        "learning_rate": 0.02, "stopping_rule": "patience", "patience": 5,
+        "random_state": 43,
+    }
+    first = TorchTabResnet("target", **options).fit(regression_data)
+    second = TorchTabResnet("target", **options).fit(regression_data)
+    prediction = first.predict(regression_data)
+
+    assert isinstance(first, TorchTabResnet)
+    assert isinstance(first, Regression)
+    assert first.input_size == 3
+    assert prediction.shape == (30,)
+    assert np.isfinite(prediction).all()
+    assert first.val_loss_hist
+    assert first.train_loss_[-1] < first.train_loss_[0]
+    np.testing.assert_allclose(prediction, second.predict(regression_data), atol=1e-7)
+
+    # Residual skip-connection invariant: zeroing residual branch makes each block an exact identity
+    block = first.model.blocks[0]
+    block.eval()
+    with torch.no_grad():
+        for param in block.parameters():
+            param.zero_()
+        sample = torch.randn(4, 8)
+        np.testing.assert_allclose(block(sample).numpy(), sample.numpy(), atol=1e-7)
+
+
+def test_tab_resnet_validates_hyperparameters(classification_data):
+    with pytest.raises(ValueError, match="d_block"):
+        TorchTabResnet("class", ["yes", "no"], d_block=0)
+    with pytest.raises(ValueError, match="num_blocks"):
+        TorchTabResnet("class", ["yes", "no"], num_blocks=0)
+    with pytest.raises(ValueError, match="d_hidden"):
+        TorchTabResnet("class", ["yes", "no"], d_hidden=0)
+    with pytest.raises(ValueError, match="residual_dropout"):
+        TorchTabResnet("class", ["yes", "no"], residual_dropout=1.0)
+    with pytest.raises(ValueError, match="slevels"):
+        TorchTabResnet("class", ["yes", "no"], num_classes=3)
+    with pytest.raises(ValueError, match="fitted data has 3 predictors"):
+        TorchTabResnet("class", ["yes", "no"], input_size=4, epochs=1).fit(classification_data)

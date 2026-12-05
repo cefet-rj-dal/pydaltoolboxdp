@@ -26,6 +26,7 @@ from pydaltoolboxdp import (
     SkclaGb,
     TorchClaMlp,
     TorchRegMlp,
+    TorchTabResnet,
     TorchTsMlp,
     TsConv1D,
     TsGru,
@@ -248,6 +249,50 @@ def test_torch_reg_mlp_incremental_and_reset():
     reset_model.fit(frame)
     p2 = reset_model.predict(frame)
     np.testing.assert_allclose(p1, p2, atol=1e-7)
+
+
+def test_torch_tab_resnet_incremental_and_reset():
+    cla_frame = _classification_frame()
+    cla = TorchTabResnet(
+        attribute="target",
+        slevels=["A", "B", "C"],
+        d_block=8,
+        num_blocks=2,
+        dropout=0.0,
+        epochs=2,
+        batch_size=10,
+        random_state=27,
+    )
+    assert cla.incremental is True
+    cla.fit(cla_frame)
+    first_net = cla.model
+    before = _snapshot_weights(cla)
+    cla.fit(cla_frame, epochs=0)
+    assert cla.model is first_net
+    for a, b in zip(before, _snapshot_weights(cla)):
+        np.testing.assert_allclose(a, b, atol=0.0)
+    cla.fit(cla_frame, epochs=2)
+    assert cla.model is first_net
+    cla.fit(cla_frame, epochs=2, incremental=False)
+    assert cla.model is not first_net
+
+    reg_frame = _regression_frame()
+    reg = TorchTabResnet(
+        attribute="y",
+        d_block=8,
+        num_blocks=2,
+        dropout=0.0,
+        epochs=2,
+        batch_size=8,
+        random_state=29,
+    )
+    assert reg.incremental is True
+    reg.fit(reg_frame)
+    first_reg = reg.model
+    reg.fit(reg_frame, epochs=2)
+    assert reg.model is first_reg
+    reg.fit(reg_frame, epochs=2, incremental=False)
+    assert reg.model is not first_reg
 
 
 def test_skcla_gb_incremental_and_reset():
