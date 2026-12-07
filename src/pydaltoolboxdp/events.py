@@ -442,7 +442,6 @@ class HanTranAd(Harbinger):
         self.activation = act
         self.epochs = int(epochs)
         self.learning_rate = float(learning_rate if lr is None else lr)
-        self.lr = self.learning_rate
         self.batch_size = int(batch_size)
         self.validation_strategy = validation_strategy
         self.stopping_rule = stopping_rule
@@ -463,6 +462,14 @@ class HanTranAd(Harbinger):
         self.train_loss_: list[float] = []
         self.val_loss_: list[float] = []
         self.epochs_done_ = 0
+
+    @property
+    def lr(self) -> float:
+        return float(self.learning_rate)
+
+    @lr.setter
+    def lr(self, value: float) -> None:
+        self.learning_rate = float(value)
 
     def _seed(self) -> None:
         if self.random_state is not None:

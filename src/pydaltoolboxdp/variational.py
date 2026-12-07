@@ -130,7 +130,6 @@ class _VariationalAutoencoderMixin:
         self.negative_slope = float(negative_slope)
         self.batch_size = int(batch_size)
         self.epochs = int(num_epochs if num_epochs is not None else epochs)
-        self.num_epochs = self.epochs
         self.learning_rate = float(learning_rate)
         self.validation_strategy = validation_strategy
         self.stopping_rule = stopping_rule
@@ -150,6 +149,15 @@ class _VariationalAutoencoderMixin:
         self.train_loss_: list[float] = []
         self.val_loss_: list[float] = []
         self.epochs_done_ = 0
+
+    @property
+    def num_epochs(self) -> int:
+        """Compatibility alias kept in sync with ``epochs``."""
+        return int(self.epochs)
+
+    @num_epochs.setter
+    def num_epochs(self, value: int) -> None:
+        self.epochs = int(value)
 
     def _seed(self) -> None:
         if self.random_state is not None:
@@ -233,7 +241,7 @@ class _VariationalAutoencoderMixin:
                 setattr(self, name, kwargs[name])
         if kwargs.get("num_epochs") is not None:
             self.epochs = int(kwargs["num_epochs"])
-        self.num_epochs = int(self.epochs)
+        self.epochs = int(self.epochs)
         self.validation_strategy, self.stopping_rule = validate_training_options(
             self.validation_strategy, self.stopping_rule
         )

@@ -56,7 +56,6 @@ class _TorchTsMixin:
             raise ValueError("val_ratio must be between 0 and 1")
         self.epochs = int(epochs)
         self.learning_rate = float(learning_rate if lr is None else lr)
-        self.lr = self.learning_rate
         self.validation_strategy = validation_strategy
         self.stopping_rule = stopping_rule
         self.val_ratio = float(val_ratio)
@@ -78,6 +77,14 @@ class _TorchTsMixin:
         self.epochs_done_ = 0
         self._fit_incremental: bool | None = None
         self._fit_epochs: int | None = None
+
+    @property
+    def lr(self) -> float:
+        return float(self.learning_rate)
+
+    @lr.setter
+    def lr(self, value: float) -> None:
+        self.learning_rate = float(value)
 
     def fit(self, x, y, **kwargs):
         self._fit_incremental = kwargs.get("incremental")

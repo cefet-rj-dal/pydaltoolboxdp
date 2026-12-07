@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "pydaltoolboxdp"
-version = "1.10.727"
+version = "1.10.737"
 description = "Deep ++ extensions for pydaltoolbox, pytspredit, and pyharbinger"
 readme = "README.md"
 requires-python = ">=3.10"

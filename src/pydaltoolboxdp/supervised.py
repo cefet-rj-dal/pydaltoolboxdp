@@ -238,7 +238,6 @@ class _TorchMlpMixin:
         self.init_method = str(init_method)
         self.epochs = int(epochs)
         self.learning_rate = float(learning_rate if lr is None else lr)
-        self.lr = self.learning_rate
         self.validation_strategy = validation_strategy
         self.stopping_rule = stopping_rule
         self.negative_slope = float(negative_slope)
@@ -389,6 +388,14 @@ class _TorchMlpMixin:
                     break
         if stopper.best_state is not None:
             self.model.load_state_dict(stopper.best_state)
+
+    @property
+    def lr(self) -> float:
+        return float(self.learning_rate)
+
+    @lr.setter
+    def lr(self, value: float) -> None:
+        self.learning_rate = float(value)
 
     @property
     def train_loss_hist(self) -> list[float]:

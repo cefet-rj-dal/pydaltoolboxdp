@@ -73,6 +73,12 @@ Nenhuma publicação ocorre sem autorização explícita do Eduardo.
   `R CMD check --no-manual` OK, `twine check` e smoke test da wheel em venv CPU limpo
   validados antes do upload autorizado ao PyPI em 2026-12-05.
 
+- `1.10.737` — transforma os aliases `num_epochs` (autoencoders) e `lr` (modelos supervisionados,
+  séries temporais e `HanTranAd`) em `@property` sincronizados com `epochs` e `learning_rate`
+  entre chamadas incrementais de `fit()`, adicionando testes de regressão em
+  `tests/test_incremental.py`; `ruff`, `pytest` e `twine check` validados antes do upload
+  autorizado ao PyPI em 2026-12-07.
+
 Checklist por release:
 
 1. atualizar versão em `pyproject.toml` e `src/pydaltoolboxdp/__init__.py`;

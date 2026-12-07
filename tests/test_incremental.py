@@ -486,3 +486,52 @@ def test_han_tranad_incremental_and_reset():
     assert det.model is first_net
     det.fit(series, epochs=2, incremental=False)
     assert det.model is not first_net
+
+
+def test_mutating_epochs_and_aliases_between_incremental_fits():
+    # MLP: 6 epochs then mutate .epochs = 2 (mirrors heimdall train_incremental)
+    frame = _classification_frame()
+    mlp = TorchClaMlp(
+        attribute="target",
+        slevels=["A", "B", "C"],
+        input_size=3,
+        hidden_sizes=[8],
+        dropout=0.0,
+        epochs=6,
+        batch_size=10,
+        random_state=17,
+    )
+    mlp.fit(frame)
+    first_net = mlp.model
+    assert mlp.epochs_done == 6
+    assert len(mlp.train_loss_hist) == 6
+
+    mlp.epochs = 2
+    mlp.lr = 0.0005
+    assert mlp.learning_rate == pytest.approx(0.0005)
+    mlp.fit(frame)
+    assert mlp.model is first_net
+    assert mlp.epochs_done == 2
+    assert len(mlp.train_loss_hist) == 2
+
+    # Autoencoder: 6 epochs then mutate .num_epochs = 2 and .epochs = 3
+    data = _autoencoder_data()
+    ae = AutoencEd(6, 2, encoder_hidden_sizes=[8], epochs=6, batch_size=8, random_state=42)
+    ae.fit(data)
+    first_ae = ae.model
+    assert ae.epochs_done_ == 6
+    assert len(ae.train_loss_) == 6
+
+    ae.num_epochs = 2
+    assert ae.epochs == 2
+    ae.fit(data)
+    assert ae.model is first_ae
+    assert ae.epochs_done_ == 2
+    assert len(ae.train_loss_) == 2
+
+    ae.epochs = 3
+    assert ae.num_epochs == 3
+    ae.fit(data)
+    assert ae.model is first_ae
+    assert ae.epochs_done_ == 3
+    assert len(ae.train_loss_) == 3
