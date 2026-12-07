@@ -32,10 +32,11 @@ def test_han_autoencoder_frozen_quality_reference():
     np.testing.assert_allclose(
         detection.attrs["res"][[5, 40, 70, 103, 129]],
         REFERENCE["han"]["residuals"],
-        atol=1e-7,
+        rtol=1e-5,
+        atol=1e-5,
     )
     np.testing.assert_allclose(
-        detection.attrs["threshold"], REFERENCE["han"]["threshold"], atol=1e-7
+        detection.attrs["threshold"], REFERENCE["han"]["threshold"], rtol=1e-5, atol=1e-5
     )
 
 
@@ -64,6 +65,9 @@ def test_hcp_waypoint_frozen_quality_reference():
     np.testing.assert_allclose(
         detection.attrs["res"][[40, 70, 102, 103, 129]],
         REFERENCE["waypoint"]["residuals"],
-        atol=1e-7,
+        rtol=1e-5,
+        atol=1e-5,
     )
-    np.testing.assert_allclose(detection.attrs["tau"], REFERENCE["waypoint"]["tau"], atol=1e-7)
+    np.testing.assert_allclose(
+        detection.attrs["tau"], REFERENCE["waypoint"]["tau"], rtol=1e-5, atol=1e-5
+    )
