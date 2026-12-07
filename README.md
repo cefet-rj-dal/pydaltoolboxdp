@@ -1,7 +1,9 @@
-# pydaltoolboxdp
+# <img src='https://raw.githubusercontent.com/cefet-rj-dal/daltoolboxdp/master/inst/logo.png' alt='DAL Toolbox Deep ++ logo' align='centre' height='150' width='139'/> pydaltoolboxdp
 
 [![PyPI version](https://img.shields.io/pypi/v/pydaltoolboxdp.svg)](https://pypi.org/project/pydaltoolboxdp/)
+[![PyPI Downloads](https://img.shields.io/pypi/dm/pydaltoolboxdp)](https://pypi.org/project/pydaltoolboxdp/)
 [![Python versions](https://img.shields.io/pypi/pyversions/pydaltoolboxdp.svg)](https://pypi.org/project/pydaltoolboxdp/)
+[![GitHub Stars](https://img.shields.io/github/stars/cefet-rj-dal/pydaltoolboxdp?logo=Github)](https://github.com/cefet-rj-dal/pydaltoolboxdp)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://github.com/cefet-rj-dal/pydaltoolboxdp/blob/main/LICENSE)
 
 Python implementation of the DAL ecosystem's **Deep ++** layer — deep-learning and advanced

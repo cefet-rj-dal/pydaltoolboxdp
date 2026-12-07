@@ -2,7 +2,7 @@
 
 Reproducible artifacts that verify the deep-learning (`torch`) families. Methodology, the
 three-gate protocol and the verdict matrix: `../parity.md`.
-Cross-port uniformization standard: `../../../pydaltoolbox/develop/parity-uniformizacao.md`.
+Canonical cross-port parity authority: `../../../pydaltoolbox/develop/parity.md` (§11).
 
 **Profile:** D — *delegation (reticulate)*. The R `daltoolboxdp` does **not** reimplement; it
 **delegates to `pydaltoolboxdp`** through `reticulate`, over the same `torch` engine. Because

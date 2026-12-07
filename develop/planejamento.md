@@ -1,8 +1,9 @@
 # Planejamento — pydaltoolboxdp (Deep ++)
 
 Documento vivo: contém somente o que falta e as regras que valem para qualquer entrega. O
-concluído vai para `historico.md`; a correspondência R↔Python fica em `mapeamento.md`; o
-protocolo de validação, em `parity.md`.
+concluído vai para `historico.md`; a correspondência R↔Python fica em `parity.md`; o
+protocolo de validação, em `parity.md` (derivando de `../../pydaltoolbox/develop/parity.md`);
+e a autoridade de documentação/auditoria, em `documentation_authority.md`.
 
 Não há itens de desenvolvimento pendentes: o marco `1.0.0`, os 7 modelos do roadmap
 pós-`1.0.0`, o fechamento operacional (CI, matriz de compatibilidade e `R CMD check --as-cran`
@@ -26,4 +27,10 @@ incremental (`incremental=True` quando aplicável), exemplos alinhados R↔Pytho
 - PyTorch roda em CPU por padrão; CUDA é teste opcional, nunca requisito do CI.
 - Mudanças em repositórios irmãos atualizam a memória ativa deles no mesmo marco.
 - Ritual de paridade committada (Fase F2): toda nova família nasce já com gate `<fam>_reticulate.R`, referência `<fam>_ref.json` e guarda R-free `tests/test_quality_<fam>.py` com `skipif`.
+- **Autoridade de documentação:** seguir `documentation_authority.md` (docstrings, exemplos,
+  badges dinâmicos sem versão fixa nem tabela de versões nos READMEs).
+- **Versionamento conduzido pelo Python (Boeing):** `pydaltoolboxdp` lidera a sequência Boeing
+  (sempre ao menos uma sequência à frente do R `daltoolboxdp`, salvo quando já adiante). A cada
+  atualização do R no CRAN, o R sobe para igualar a versão Python vigente; o próximo avanço volta
+  a iniciar no Python.
 - Sem upload PyPI, push ou release sem autorização explícita.

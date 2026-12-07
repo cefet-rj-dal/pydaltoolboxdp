@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "pydaltoolboxdp"
-version = "1.7.707"
+version = "1.10.727"
 description = "Deep ++ extensions for pydaltoolbox, pytspredit, and pyharbinger"
 readme = "README.md"
 requires-python = ">=3.10"
@@ -59,6 +59,7 @@ docs = [
 [project.urls]
 Homepage = "https://github.com/cefet-rj-dal/pydaltoolboxdp"
 Repository = "https://github.com/cefet-rj-dal/pydaltoolboxdp"
+Examples = "https://github.com/cefet-rj-dal/pydaltoolboxdp/blob/main/examples/README.md"
 "Bug Tracker" = "https://github.com/cefet-rj-dal/pydaltoolboxdp/issues"
 
 [tool.hatch.build.targets.wheel]

@@ -429,3 +429,11 @@
   por orquestrar contratos R que vivem no `harbinger`). Commit `16a7a54`.
 - **Ritual de paridade committada (Fase F2):** incorporado às regras permanentes de
   `develop/planejamento.md`. Sem mudança de código nem publicação.
+
+
+## Governança unificada de documentação/paridade e alinhamento Boeing — 1.10.727 (2026-12-06)
+
+- Adotada a autoridade única `develop/documentation_authority.md` e consolidada a paridade em duas camadas (Design/API + Behavioral) no único `develop/parity.md` (removido `mapeamento.md`).
+- Padronizados logo, badges dinâmicos (incluindo `img.shields.io/pypi/dm/pydaltoolboxdp`) e `[project.urls]` (`Examples`) sem versões fixas no `README.md`.
+- Formalizada a política de versionamento Boeing conduzida pelo Python e alinhada a versão para **1.10.727** (+1 sequência Boeing sobre o R 1.10.717).
+
