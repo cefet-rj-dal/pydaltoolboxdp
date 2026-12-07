@@ -1,7 +1,7 @@
 # R ↔ Python parity — `daltoolboxdp` → `pydaltoolboxdp`
 
 Reproducible artifacts that verify the deep-learning (`torch`) families. Methodology, the
-three-gate protocol and the verdict matrix: `../parity.md`.
+three-gate protocol and the verdict matrix: `../parity_result.md` (standard: `../parity.md`).
 Canonical cross-port parity authority: `../../../pydaltoolbox/develop/parity.md` (§11).
 
 **Profile:** D — *delegation (reticulate)*. The R `daltoolboxdp` does **not** reimplement; it

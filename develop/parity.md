@@ -1,199 +1,201 @@
-# Paridade Deep ++ — metodologia e matriz
+# Parity Standard & Methodology — DAL Ecosystem (R ↔ Python)
 
-*Perfil D — **delegação (reticulate)**: o R `daltoolboxdp` delega para `pydaltoolboxdp` sobre o
-mesmo motor `torch`, então a barra é **bit-a-bit (`0.0`) / exato `1e-7`**, mais rígida que o
-perfil de reimplementação. Deriva da autoridade canônica de paridade
-`../../pydaltoolbox/develop/parity.md` (§11). Artefatos em `develop/parity/` — ver seu
-`README.md`.*
-
-## Protocolo
-
-Cada família passa por três gates:
-
-1. **Legado → classe nova:** enquanto o backend embarcado existir, executar a mesma entrada,
-   arquitetura, pesos/seed, batches e épocas contra ele e contra pydaltoolboxdp.
-2. **Python direto → R/reticulate:** chamar a mesma classe publicada pelos dois caminhos;
-   diferenças aqui são defeitos de ponte/conversão.
-3. **Resultado científico:** medir o invariante da família (representação, reconstrução,
-   previsão ou eventos), não apenas ausência de erro.
-
-CPU e float32 são a referência de paridade. CUDA é validada separadamente porque kernels e
-reduções podem variar. Toda tolerância deve vir acompanhada de evidência.
-
-## Invariantes
-
-| Família | Invariante |
-|---|---|
-| encoder | matriz latente, forma e finitude |
-| encoder-decoder | reconstrução e MSE por observação |
-| classificação | ordem de classes, probabilidades e decisão |
-| regressão | vetor previsto e métricas |
-| TS | previsões one-step/multi-step |
-| HanAutoencoder | resíduos, limiar e índices de anomalia |
-| HcpWaypoint | resíduos, tau e índices de mudança |
-
-## Matriz atual
-
-**Legenda de veredictos compartilhada** (padrão dos ports DAL, ver
-`../../pydaltoolbox/develop/parity.md` §10–§11): **bridge-exact** (Perfil D:
-bit-a-bit `0.0` ou `≤1e-7` sobre a ponte reticulate) · **exact** (`≤1e-7` legado→nova) ·
-**✨** (classe nativa sem contraparte legada no Gate 1) · **🐞** (defeito corrigido nos dois
-lados).
-
-| Componente | Gate 1 | Gate 2 | Gate 3 | Guarda |
-|---|---|---|---|---|
-| `autoenc_e` → `AutoencE` | exato (`1e-7`) | exato (`1e-7`) | forma, finitude e seed | `test_autoencoder.py`, `test_quality_dense.py` |
-| `autoenc_ed` → `AutoencEd` | exato (`1e-7`) | exato (`1e-7`) | reconstrução, MSE e seed | `test_autoencoder.py`, `test_quality_dense.py` |
-| `autoenc_denoise_e` → `AutoencDenoiseE` | exato (`1e-7`) | exato (`1e-7`) | latente limpo após treino ruidoso | `test_quality_denoise.py` |
-| `autoenc_denoise_ed` → `AutoencDenoiseEd` | exato (`1e-7`) | exato (`1e-7`) | reconstrução limpa e seed | `test_quality_denoise.py` |
-| `autoenc_conv_e` → `AutoencConvE` | bit a bit (`0.0`) | exato (`1e-7`) | latente, forma e seed | `test_quality_conv.py` |
-| `autoenc_conv_ed` → `AutoencConvEd` | bit a bit (`0.0`) | exato (`1e-7`) | reconstrução, forma e seed | `test_quality_conv.py` |
-| `autoenc_lstm_e` → `AutoencLstmE` | bit a bit (`0.0`) | exato (`1e-7`) | latente temporal, forma e seed | `test_quality_lstm.py` |
-| `autoenc_lstm_ed` → `AutoencLstmEd` | bit a bit (`0.0`) | exato (`1e-7`) | reconstrução temporal e MSE | `test_quality_lstm.py` |
-| `autoenc_stacked_e` → `AutoencStackedE` | bit a bit (`0.0`) | exato (`1e-7`) | latente hierárquico, forma e seed | `test_quality_stacked.py` |
-| `autoenc_stacked_ed` → `AutoencStackedEd` | bit a bit (`0.0`) | exato (`1e-7`) | reconstrução reversa e MSE | `test_quality_stacked.py` |
-| `autoenc_variational_e` → `AutoencVariationalE` | bit a bit (`0.0`) | exato (`1e-7`) | parâmetros latentes e seed | `test_quality_variational.py` |
-| `autoenc_variational_ed` → `AutoencVariationalEd` | bit a bit (`0.0`) | exato (`1e-7`) | reconstrução estocástica, MSE e seed | `test_quality_variational.py` |
-| `autoenc_adv_e` → `AutoencAdvE` | bit a bit (`0.0`) | exato (`1e-7`) | latente adversarial, forma e seed | `test_quality_adv.py` |
-| `autoenc_adv_ed` → `AutoencAdvEd` | bit a bit (`0.0`) | exato (`1e-7`) | reconstrução adversarial e MSE | `test_quality_adv.py` |
-| `skcla_gb` → `SkclaGb` | bit a bit (`0.0`) | exato (`1e-7`) | ordem de classes, probabilidades e decisão | `test_quality_supervised.py` |
-| `torch_cla_mlp` → `TorchClaMlp` | bit a bit (`0.0`) | exato (`1e-7`) | loss, probabilidades, decisão e seed | `test_supervised.py`, `test_quality_supervised.py` |
-| `torch_reg_mlp` → `TorchRegMlp` | bit a bit (`0.0`) | exato (`1e-7`) | loss, vetor previsto, métricas e seed | `test_supervised.py`, `test_quality_supervised.py` |
-| `torch_tab_resnet` → `TorchTabResnet` | n/a (nativa) | exato (`1e-7`) | loss, skip residual, probabilidades/regressão, incremental e seed | `test_supervised.py`, `test_incremental.py` |
-| `torch_tab_fttransformer` → `TorchTabFtTransformer` | n/a (nativa) | exato (`1e-7`) | loss, tokenização mista, categorias inéditas, probabilidades/regressão, incremental e seed | `test_supervised.py`, `test_incremental.py` |
-| `torch_ts_mlp` → `TorchTsMlp` | bit a bit (`0.0`) | exato (`1e-7`) | loss, one-step, multi-step e seed | `test_timeseries.py`, `test_quality_timeseries.py` |
-| `ts_conv1d` → `TsConv1D` | exato (`1e-7`) | exato (`1e-7`) | loss, one-step, multi-step e seed | `test_timeseries.py`, `test_quality_timeseries.py` |
-| `ts_gru` → `TsGru` | n/a (nativa) | exato (`1e-7`) | loss, one-step, multi-step, incremental e seed | `test_timeseries.py`, `test_incremental.py` |
-| `ts_lstm` → `TsLstm` | bit a bit (`0.0`) | exato (`1e-7`) | loss, one-step, multi-step e seed | `test_timeseries.py`, `test_quality_timeseries.py` |
-| `ts_nbeats` → `TsNbeats` | n/a (nativa) | exato (`1e-7`) | loss, decomposição aditiva, one-step, multi-step, incremental e seed | `test_timeseries.py`, `test_incremental.py` |
-| `ts_patchtst` → `TsPatchTst` | n/a (nativa) | exato (`1e-7`) | loss, patching/independência de canais, one-step, multi-step, incremental e seed | `test_timeseries.py`, `test_incremental.py` |
-| `ts_tcn` → `TsTcn` | n/a (nativa) | exato (`1e-7`) | loss, causalidade, one-step, multi-step, incremental e seed | `test_timeseries.py`, `test_incremental.py` |
-| `han_autoencoder` → `HanAutoencoder` | exato (`1e-7`) | n/a | resíduos, limiar, eventos e seed | `test_events.py`, `test_quality_events.py` |
-| `han_tranad` → `HanTranAd` | n/a (nativa) | exato (`1e-7`) | loss, focus score, resíduos, limiar, eventos, incremental e seed | `test_events.py`, `test_incremental.py` |
-| `hcp_waypoint` → `HcpWaypoint` | exato (`1e-7`) | n/a | resíduos, tau, drift e seed | `test_events.py`, `test_quality_events.py` |
-
-O backend denso foi apagado somente depois que os gates 1 e 2 ficaram verdes. A referência
-legada permanece congelada em `develop/parity/dense_ref.json`, e a ponte é exercitada por
-`daltoolboxdp/develop/parity/dense_reticulate.R`.
-
-As referências das famílias seguintes estão em `develop/parity/denoise_ref.json` e
-`develop/parity/conv_ref.json`, `develop/parity/lstm_ref.json`,
-`develop/parity/stacked_ref.json`, `develop/parity/variational_ref.json` e
-`develop/parity/adv_ref.json`; seus gates R ficam nos scripts homônimos sob
-`daltoolboxdp/develop/parity`.
-
-A referência da classificação/regressão está em `develop/parity/supervised_ref.json`;
-o gate R conjunto está em `daltoolboxdp/develop/parity/supervised_reticulate.R`.
-
-A referência das séries temporais está em `develop/parity/timeseries_ref.json`; o gate R
-conjunto está em `daltoolboxdp/develop/parity/timeseries_reticulate.R`. A diferença máxima
-do Conv1D legado foi um ULP (`5.96e-8`), dentro da tolerância exata adotada de `1e-7`.
-
-A referência dos detectores Deep está em `develop/parity/events_ref.json`; o gate conjunto
-R↔Python está em `develop/parity/events_reticulate.R`. Como os contratos R permanecem no
-harbinger e usam os autoencoders públicos do DP, o gate compara diretamente as duas
-orquestrações sobre o mesmo backend: diferenças máximas de `2.7e-15` (anomalias) e
-`1.5e-14` (Waypoint), com eventos e `tau` idênticos.
-
-## Revalidação isolada — 2026-11-28
-
-Todos os scripts reticulate (`dense`, `denoise`, `conv`, `lstm`, `stacked`, `variational`,
-`adv`, `supervised`, `timeseries` e `events`) foram repetidos com o pacote R instalado em
-biblioteca isolada e a wheel local 0.6.0 em venv CPU. As famílias supervisionada e temporal
-também passaram com warnings Python promovidos a erro. As tolerâncias e os eventos da matriz
-acima permaneceram inalterados.
+> **Single canonical authority (identical across all five Python ports).**
+> This document defines the **normative standard** for verifying R ↔ Python parity across the
+> five DAL toolkit pairs (`daltoolbox`/`pydaltoolbox`, `tspredit`/`pytspredit`,
+> `daltoolboxdp`/`pydaltoolboxdp`, `harbinger`/`pyharbinger`, `heimdall`/`dalheimdall`).
+>
+> **Norm vs. Execution:** This file (`develop/parity.md`) holds the **shared standard** (same
+> file in all five Python repos; referenced by all five R repos). Package-specific execution
+> results — API mapping tables, invariants, case studies, verdict matrices, and audit status —
+> live in each repository's companion [`develop/parity_result.md`](parity_result.md).
 
 ---
 
-## Paridade de Design e API — Mapeamento `daltoolboxdp` ↔ `pydaltoolboxdp`
+## 1. Three Layers of Parity
 
+Parity between an R package and its Python port is verified across **three complementary layers**:
 
-Convenções: construtores S3 em `snake_case` tornam-se classes Python em `PascalCase`;
-genéricos S3 tornam-se métodos; a implementação Python vive somente em `pydaltoolboxdp`.
+1. **Layer 1 — Design & API Parity (Structural):** 1:1 public API surface equivalence
+   (`snake_case` S3 constructors → `PascalCase` classes; S3 generics → instance methods; pure
+   functions → `snake_case`; `data.frame` → `pandas.DataFrame`), porting categories (wrapper,
+   native mirror, canonical `++` back-implementation, new interface), and cross-package ownership
+   boundaries (e.g., TS plots in `pytspredit`, Deep ++ in `pydaltoolboxdp`).
+2. **Layer 2 — Behavioral Parity (Numerical / Decision):** differential verification on
+   byte-identical frozen inputs, comparing decision-level invariants under mechanism-tied
+   tolerances and locking every resolved comparison with an R-free regression guard.
+3. **Layer 3 — Documentation, Credit & Examples Parity:** matching scientific citations/DOIs in
+   Python docstrings and R roxygen, zero prohibited phrasing, 1:1 executable examples
+   (`notebooks/` → `examples/`, zero `.docx`), dynamic README badges without hardcoded versions,
+   and automated contract verification (`tests/test_quality_contract.py`).
 
-Legenda: ✅ implementado · 🔜 próximo · ⬜ planejado · 🗑 redundante/remover.
+---
 
-### Autoencoders (`pydaltoolbox`)
+## 2. Layer 1 — Design & API Parity Rules
 
-| R `daltoolboxdp` | Python | Base | Status |
-|---|---|---|---|
-| `autoenc_e` | `AutoencE` | `AutoencBaseE` | ✅ 0.1.0 (ponte R e paridade) |
-| `autoenc_ed` | `AutoencEd` | `AutoencBaseEd` | ✅ 0.1.0 (ponte R e paridade) |
-| `autoenc_denoise_e/ed` | `AutoencDenoiseE/Ed` | `AutoencBaseE/Ed` | ✅ 0.1.0 (ponte R e paridade) |
-| `autoenc_conv_e/ed` | `AutoencConvE/Ed` | `AutoencBaseE/Ed` | ✅ 0.1.0 (ponte R e paridade) |
-| `autoenc_lstm_e/ed` | `AutoencLstmE/Ed` | `AutoencBaseE/Ed` | ✅ 0.2.0 local (ponte R e paridade) |
-| `autoenc_stacked_e/ed` | `AutoencStackedE/Ed` | `AutoencBaseE/Ed` | ✅ 0.3.0 (ponte R e paridade) |
-| `autoenc_variational_e/ed` | `AutoencVariationalE/Ed` | `AutoencBaseE/Ed` | ✅ 0.3.0 (ponte R e paridade) |
-| `autoenc_adv_e/ed` | `AutoencAdvE/Ed` | `AutoencBaseE/Ed` | ✅ 0.3.0 (ponte R e paridade) |
+Recorded in §1 of each repository's [`parity_result.md`](parity_result.md):
 
-### Classificação e regressão (`pydaltoolbox`)
+- **Naming contract:** R S3 constructors (`snake_case`) → Python `PascalCase` classes (unless a
+  repo explicitly aligns class names to `snake_case`, documented in its `parity_result.md`);
+  S3 generics (`fit`/`action`/`transform`/`predict`/`detect`/`evaluate`) → instance methods;
+  pure utility functions remain `snake_case`.
+- **Shared API-mapping status legend:**
+  `✅` ported · `++` canonical back-implementation · `✨` new interface · `➡️` moved to sibling
+  DAL package · `🎓` course extension (`datamining`) · `🗑` removed/redundant.
+- **Ownership boundaries:** concrete Deep ++ classes and their examples belong exclusively to
+  `daltoolboxdp`/`pydaltoolboxdp` (zero leakage into base repos; zero `inst/python` or
+  `source_python` in R). Time-series plotting belongs to `tspredit`/`pytspredit`.
 
-| R | Python | Base | Status |
-|---|---|---|---|
-| `skcla_gb` | `SkclaGb` | `Classification` | ✅ 0.4.0 local (ponte R e paridade) |
-| `torch_cla_mlp` | `TorchClaMlp` | `Classification` | ✅ 0.4.0 local (ponte R e paridade) |
-| `torch_reg_mlp` | `TorchRegMlp` | `Regression` | ✅ 0.4.0 publicada (ponte R e paridade) |
-| `torch_tab_resnet` | `TorchTabResnet` | `Classification` / `Regression` | ✅ 1.5.707 publicada (ponte R e paridade) |
-| `torch_tab_fttransformer` | `TorchTabFtTransformer` | `Classification` / `Regression` | ✅ 1.6.707 publicada (ponte R e paridade) |
-| `skcla_knn` | `ClaKnn` (pydaltoolbox) | — | 🗑 removido do DP em 0.4.0 |
-| `skcla_nb` | `ClaNb` (pydaltoolbox) | — | 🗑 removido do DP em 0.4.0 |
-| `skcla_svc` | `ClaSvm` (pydaltoolbox) | — | 🗑 removido do DP em 0.4.0 |
-| `skcla_rf` | `ClaRf` (pydaltoolbox) | — | 🗑 removido do DP em 0.4.0 |
-| `skcla_mlp` | `ClaMlp` (pydaltoolbox) | — | 🗑 removido do DP em 0.4.0 |
+---
 
-### Séries temporais (`pytspredit`)
+## 3. Layer 2 — Behavioral Parity Methodology
 
-| R | Python | Base | Status |
-|---|---|---|---|
-| `torch_ts_mlp` | `TorchTsMlp` | `TsRegSW` | ✅ 0.5.0 local (ponte R e paridade) |
-| `ts_conv1d` | `TsConv1D` | `TsRegSW` | ✅ 0.5.0 publicada (ponte R e paridade) |
-| `ts_gru` | `TsGru` | `TsRegSW` | ✅ 1.1.707 publicada (ponte R e paridade) |
-| `ts_lstm` | `TsLstm` | `TsRegSW` | ✅ 0.5.0 publicada (ponte R e paridade) |
-| `ts_nbeats` | `TsNbeats` | `TsRegSW` | ✅ 1.3.707 publicada (ponte R e paridade) |
-| `ts_patchtst` | `TsPatchTst` | `TsRegSW` | ✅ 1.4.707 publicada (ponte R e paridade) |
-| `ts_tcn` | `TsTcn` | `TsRegSW` | ✅ 1.2.707 publicada (ponte R e paridade) |
+### 3.1 Core principles
+1. **Freeze the input.** Export the dataset/split/stream once to CSV; both sides read identical
+   bytes in identical order. Never compare runs on independent random splits.
+2. **Compare decisions, not representations.** Choose the coarsest output reflecting the method's
+   decision (test metric, selected feature *set*, partition agreement, rule *set*, or — for
+   deterministic transforms — the **full output matrix** element-for-element to ≤1e-9).
+3. **Classify before fixing.** Label every disagreement: *exact*, *benign-stochastic*,
+   *benign-numeric/backend*, *weak-default*, *structural*, or *real defect*.
+4. **Evidence every benign verdict.** "Approximate" is a claim requiring evidence (a shared seed,
+   an agreeing regime, or a formula), never a refuge for an uninvestigated gap.
+5. **Fix defects on both sides; the reference is not ground truth.** Ask before editing the R
+   reference; re-check every reuse of a shared primitive (ripple verification).
+6. **Lock the outcome.** Every verified comparison becomes a committed, R-free pytest guard.
 
-### Detecção de eventos (`pyharbinger`)
+### 3.2 Two relationship profiles
+- **Profile R — reimplementation** (`pydaltoolbox`, `pytspredit`, `pyharbinger`, `dalheimdall`):
+  R and Python are independent implementations → tolerance is tied to the mechanism (`exact`
+  ≤1e-9 / `value-wise` / `selected-set` for deterministic code; `near-exact`, `backend`,
+  `stochastic`, `quality`, or `++` where warranted and evidenced).
+- **Profile D — delegation / bridge** (`pydaltoolboxdp`): R `daltoolboxdp` delegates to
+  `pydaltoolboxdp` through `reticulate` over the same `torch` engine → both sides run the same
+  code, so the bar is stricter (**`bridge-exact`**: bit-for-bit `0.0` or `≤1e-7`, CPU/float32),
+  enforced by three gates (legacy → new class, Python direct → R/reticulate, scientific invariant).
 
-| R `harbinger` | Python Deep ++ | Base | Status |
-|---|---|---|---|
-| `han_autoencoder` | `HanAutoencoder` | `Harbinger` | ✅ 0.6.0 publicada (paridade exata) |
-| `han_tranad` | `HanTranAd` | `Harbinger` | ✅ 1.7.707 publicada (ponte R e paridade) |
-| `hcp_waypoint` | `HcpWaypoint` | `Harbinger` | ✅ 0.6.0 publicada (paridade exata) |
+### 3.3 Shared verdict legend
+**exact** (≤~1e-9, deterministic) · **near-exact** (≤~1e-3, same method/float path) ·
+**backend** (benign-numeric: params match, solver differs) · **stochastic** (benign-RNG:
+algorithm + noise scale faithful, values differ) · **quality** (adaptive/stochastic outcome
+check) · **value-wise** (deterministic transform, element-for-element) · **selected-set** (the
+decision set, not its order/representation) · **structural** (differing output definitions;
+shared sub-structure asserted) · **++** (algorithmic improvement; gate = beats baseline with
+evidence) · **✨** (new interface; no R counterpart) · **🐞** (bug fixed on both sides) ·
+**bridge-exact** (bit-for-bit / `≤1e-7` over a `reticulate` bridge; Profile D only).
 
-Os contratos/orquestrações genéricos permanecem no harbinger. Os modelos concretos e todos
-os exemplos que usam um backend Deep ++ pertencem a daltoolboxdp/pydaltoolboxdp.
+### 3.4 Artifact layout & committed-parity ritual
 
-### Cobertura dos exemplos R ↔ Python
+```text
+<pyrepo>/
+  develop/
+    parity.md                 # THIS normative 3-layer standard (identical in all 5 Python repos)
+    parity_result.md          # repo-specific execution results (Design/API, Behavioral, Doc audit)
+    parity/
+      README.md               # family -> generator -> reference -> guard table
+      <family>.R              # R generator (Profile R) via jsonlite::write_json OR
+      <family>_reticulate.R   # reticulate bridge gate (Profile D; daltoolboxdp gates live in R)
+      <family>_ref.json       # committed JSON reference (R-free at test time)
+      <input>.csv             # frozen input(s)
+  tests/
+    test_quality_<family>.py  # loads <family>_ref.json via _REF + _load() + skipif
+    test_quality_contract.py  # Layer 3 docstring/export/example hygiene (separate from numeric parity)
+```
 
-Os caminhos abaixo são relativos a `notebooks/` de cada DP. Um par é conceitual: R exercita
-o adaptador S3/reticulate e Python exercita diretamente a implementação compartilhada.
+- **Co-location:** generators, frozen CSVs, and committed `<family>_ref.json` live in
+  `<pyrepo>/develop/parity/`. R generators run via `Rscript --vanilla` and load the sibling R
+  checkout with `devtools::load_all` / `pkgload::load_all`. (Profile D exception: `*_reticulate.R`
+  gates for `daltoolboxdp` classes live in `daltoolboxdp/develop/parity/`; `events_reticulate.R`
+  lives in `pydaltoolboxdp/develop/parity/` because its R contracts live in `harbinger`.)
+- **R-free runtime guards:** every JSON-backed guard uses `_REF` + `_load()` +
+  `pytest.mark.skipif(not _REF.exists(), reason="run develop/parity/<family>.R")`.
+- **Reference = R:** whenever an R counterpart exists, verify against the fixed R package;
+  `scipy`/brute-force checks are extra mathematical invariants, never a substitute for R parity.
+- **Committed-parity ritual:** every new family lands already paired with its generator,
+  committed `<family>_ref.json`, and R-free guard `tests/test_quality_<family>.py`.
 
-| Finalidade | `daltoolboxdp` (R) | `pydaltoolboxdp` (Python) | Cobertura |
-|---|---|---|---|
-| autoencoders base | `autoencoder/01`--`07`, `11`--`17` | `autoencoder/01`--`07`, `11`--`17` | 14 ↔ 14 |
-| early stopping de autoencoder | `autoencoder/21`, `22` | `autoencoder/21`, `22` | 2 ↔ 2 |
-| classificação | `classification/05`--`11` | `classification/01`--`07` | 7 ↔ 7 |
-| regressão | `regression/01`--`06` | `regression/01`--`06` | 6 ↔ 6; Boston no R e diabetes no Python são documentados |
-| representação e previsão TS | `timeseries/01`, `02`, `11`--`17`, `21`--`23` | `timeseries/04`, `05`, `01`--`03`, `06`--`12` | 12 ↔ 12 |
-| previsão multivariada | `multivariate/16`--`22` | `multivariate/01`--`07` | 7 ↔ 7 |
-| ambiente | `gpu/00` | `gpu/00` | 1 ↔ 1 |
-| eventos Deep ++ | 13 casos em `anomalies/` e `change_point/` | 13 configurações em `events/01`--`04` | 13 ↔ 13 |
+---
 
-#### Matriz explícita dos eventos
+## 4. Layer 3 — Documentation, Credit & Examples Parity
 
-| Exemplo R | Configuração no notebook Python |
-|---|---|
-| `anomalies/34-regression-ml-hanr_ml_lstm.Rmd` | `events/01-hanr-ml-deep.md`: `HanrMl` + `TsLstm` |
-| `anomalies/35-regression-ml-hanr_ml_conv1d.Rmd` | `events/01-hanr-ml-deep.md`: `HanrMl` + `TsConv1D` |
-| `anomalies/80-autoencoder-han_autoenc_ed.Rmd` | `events/02-han-autoencoder.md`: `HanAutoencoder` + `AutoencEd` |
-| `anomalies/81-autoencoder-han_autoenc_denoise_ed.Rmd` | `events/02-han-autoencoder.md`: `HanAutoencoder` + `AutoencDenoiseEd` |
-| `anomalies/82-autoencoder-han_autoenc_conv_ed.Rmd` | `events/02-han-autoencoder.md`: `HanAutoencoder` + `AutoencConvEd` |
-| `anomalies/83-autoencoder-han_autoenc_lstm_ed.Rmd` | `events/02-han-autoencoder.md`: `HanAutoencoder` + `AutoencLstmEd` |
-| `anomalies/84-autoencoder-han_autoenc_stacked_ed.Rmd` | `events/02-han-autoencoder.md`: `HanAutoencoder` + `AutoencStackedEd` |
-| `anomalies/85-autoencoder-han_autoenc_variational_ed.Rmd` | `events/02-han-autoencoder.md`: `HanAutoencoder` + `AutoencVariationalEd` |
-| `anomalies/86-autoencoder-han_autoenc_adv_ed.Rmd` | `events/02-han-autoencoder.md`: `HanAutoencoder` + `AutoencAdvEd` |
-| `change_point/11-waypoint-hcp_waypoint_ed.Rmd` | `events/03-hcp-waypoint.md`: `HcpWaypoint` + `AutoencEd` |
-| `change_point/12-waypoint-hcp_waypoint_lstm.Rmd` | `events/03-hcp-waypoint.md`: `HcpWaypoint` + `AutoencLstmEd` |
-| `change_point/13-waypoint-hcp_waypoint_conv.Rmd` | `events/03-hcp-waypoint.md`: `HcpWaypoint` + `AutoencConvEd` |
+### 4.1 Docstrings (Python) and Roxygen (R)
+Every public algorithm class, modeling/transform/detection function, benchmark generator, and
+workflow must include:
+1. **Theory:** conceptual summary and exact input/output contract (never advertise columns or
+   attributes the implementation does not produce).
+2. **`Parameters:`** (Python) / `@param` (R): public parameters, domains, and actual defaults.
+3. **`References:`** (Python) / `@references` (R): citation to the **original paper/author**
+   (preferably with DOIs matched 1:1 between R and Python). Never cite a replaced third-party
+   package. For **`++`** back-implementations, cite **both** the original paper and the papers
+   inspiring the improvement, with quantitative evidence of the gain.
+4. **`Porting:`** (Python): `Mirrors <file>.R. Fidelity: exact|approximate|adapted.` or
+   `Canonical; R <file>.R is a backport of this.` Every cited `<file>.R` **must exist** in the
+   sibling R repo.
 
+*Legitimate exemptions:* abstract base/framework classes (`DalBase`, `Clusterer`, bases of
+`Regression`/`RuleFilter`/`DalTune`) and private helpers (`_*`) do not need artificial paper
+citations, but remain subject to text hygiene (§4.2).
+
+### 4.2 Text hygiene & prohibited phrases
+Public documentation (`src/`, `R/`, `.Rd`, `README.md`, examples) must never contain snipes at
+replaced libraries or any of:
+
+```python
+FORBIDDEN_DOCSTRING_PHRASES = (
+    "native implementation",
+    "not a wrapper",
+    "no external dependency",
+    "zero external dependency",
+)
+```
+
+- Dependency removals belong **only in commit messages** and `develop/historico.md`.
+- Institutional name: always **`UFCIRJ`** (replacing `CEFET/RJ`).
+
+### 4.3 Automated contract guard (`tests/test_quality_contract.py`)
+Keep documentation/contract hygiene enforceable in CI (reference implementation: `dalheimdall`):
+1. `__all__` uniqueness and completeness.
+2. Zero occurrences of `FORBIDDEN_DOCSTRING_PHRASES` across `src/<pkg>/**/*.py`.
+3. Mandatory `Parameters:`, `References:`, and `Porting:` on all public algorithm classes/helpers.
+4. Rendered 1:1 examples count, bibliography citations (`**Reference:**`), and 0 broken links.
+
+On the R side: run `devtools::document()` / `roxygen2::roxygenise()` after every roxygen edit,
+keep `@references` aligned with Python, and verify `R CMD check --as-cran` (**0E / 0W**).
+
+### 4.4 Executable examples (`notebooks/` → `examples/`)
+- **Pipeline:** `python notebooks/conversor.py` (Python) and `Rscript --vanilla notebooks/conversor.R`
+  (R, **zero `.docx`**).
+- **Criteria:** 0 execution failures, 0 embedded tracebacks, 0 broken links/images, semantic
+  folder hierarchy with navigational `README.md` indexes, and 1:1 R↔Python coverage (any
+  intentional aggregation documented in `parity_result.md`).
+
+### 4.5 README, dynamic badges & packaging (PyPI & CRAN)
+- **No hardcoded versions in `README.md` / `README.Rmd`:** never put fixed version strings
+  (`Current package version...`), version-pairing tables, or version-pinned install commands
+  (`pip install <pkg>` in Python; `pak::pak("cefet-rj-dal/<pkg>")` in R).
+- **Required logo & dynamic badges at top of root README:**
+  - **Python (`README.md`):** package logo + `PyPI version` (`img.shields.io/pypi/v/<pkg>.svg`),
+    `PyPI Downloads` (`img.shields.io/pypi/dm/<pkg>`), `Python versions`
+    (`img.shields.io/pypi/pyversions/<pkg>.svg`), `GitHub Stars`, `License: MIT`.
+  - **R (`README.Rmd` / `README.md`):** package logo + `CRAN status`
+    (`www.r-pkg.org/badges/version/<pkg>`), `CRAN Downloads`
+    (`cranlogs.r-pkg.org/badges/<pkg>`), `GitHub Stars`.
+- **Metadata & packaging:** fair Python authorship in `pyproject.toml` (not a blind mirror of R
+  `Authors@R`), absolute GitHub URLs in root `README.md`, complete `[project.urls]` (`Homepage`,
+  `Repository`, `Examples`, `"Bug Tracker"`), clean sdist (excluding `develop/`, `notebooks/`,
+  `examples/`, `tests/`), `twine check dist/*`, and post-upload verification on
+  `https://pypi.org/pypi/<pkg>/<ver>/json`.
+
+---
+
+## 5. Release Audit Checklist
+
+- [ ] **Layer 1 (Design/API):** new/changed symbols recorded in `parity_result.md` §1.
+- [ ] **Layer 2 (Behavioral):** generator + frozen CSV + `<family>_ref.json` + R-free guard
+      `tests/test_quality_<family>.py` passing; verdict recorded in `parity_result.md`.
+- [ ] **Layer 3 (Doc/Examples):** docstrings/roxygen complete (`Parameters:`/`References:`/`Porting:`),
+      0 forbidden phrases, `UFCIRJ`, `notebooks/conversor.py` clean, README has zero hardcoded
+      versions and dynamic badges.
+- [ ] **Versioning & release:** Python leads Boeing sequence (`version_py >= next_boeing(version_r)`),
+      bump in both `pyproject.toml` and `src/<pkg>/__init__.py`, `ruff` + `pytest` + `twine check`
+      green, verified at `pypi.org/pypi/<pkg>/<ver>/json`.
