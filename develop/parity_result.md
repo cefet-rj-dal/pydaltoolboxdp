@@ -102,6 +102,24 @@ biblioteca isolada e a wheel local 0.6.0 em venv CPU. As famílias supervisionad
 também passaram com warnings Python promovidos a erro. As tolerâncias e os eventos da matriz
 acima permaneceram inalterados.
 
+## Revalidação completa (3 camadas) — 2026-12-07 (`1.10.737` ↔ `1.10.737`)
+
+Executada auditoria completa sobre `pydaltoolboxdp 1.10.737` (instalado do PyPI) e
+`daltoolboxdp 1.10.737`:
+
+- **Camada 1 (Design & API):** 29 classes em `pydaltoolboxdp.__all__` ↔ 27 construtores exportados
+  em `daltoolboxdp/NAMESPACE` (+ `HanAutoencoder`/`HcpWaypoint` no `harbinger`); `inst/python`
+  ausente; zero `source_python` em `daltoolboxdp/R/`.
+- **Camada 2 (Behavioral):** `pytest` com **112 passed**; `test-incremental.R` no `daltoolboxdp`
+  com **59 PASS, 0 FAIL**; todos os **11 gates `*_reticulate.R`** (`dense`, `denoise`, `conv`,
+  `lstm`, `stacked`, `variational`, `adv`, `supervised`, `timeseries`, `tranad` e `events`)
+  **`exact (tolerance=1e-7)`** (`Han` max diff `2.66e-15`, `Waypoint` max diff `1.42e-14`).
+- **Camada 3 (Documentation, Credit & Examples):** 29/29 classes Python com `References:` e
+  `Porting:`, 27/27 modelos R em `daltoolboxdp/R/` com `@references` (6 arquivos completados e
+  `.Rd` regenerados via `roxygen2::roxygenise()`), guarda automatizada adicionada em
+  `tests/test_quality_contract.py`, zero `.docx`, zero versões hardcoded nos `README.md`,
+  `notebooks/` ↔ `examples/` pareados (`62 ↔ 62` em Python, `72 ↔ 72` em R).
+
 ---
 
 ## Paridade de Design e API — Mapeamento `daltoolboxdp` ↔ `pydaltoolboxdp`
@@ -203,4 +221,4 @@ o adaptador S3/reticulate e Python exercita diretamente a implementação compar
 - **Docstrings & roxygen:** all 22+ exported classes audited with `References:`/`Porting:`; Deep ++ ownership boundary verified (zero leakage into base repos, zero `inst/python`).
 - **Examples:** 54 Python notebooks (`notebooks/conversor.py`); 13 Deep ++ event equivalence mapped above.
 - **README & PyPI metadata:** logo + dynamic badges, zero hardcoded versions or pairing tables.
-- **Contract guard:** `tests/test_quality_contract.py` to be replicated from `dalheimdall`.
+- **Contract guard:** `tests/test_quality_contract.py` implemented and passing (checks Python docstrings/references/prohibited terms, README/docx hygiene, and sibling `daltoolboxdp/R/` `@references`).
