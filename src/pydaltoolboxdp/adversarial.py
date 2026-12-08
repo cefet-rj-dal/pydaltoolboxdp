@@ -371,6 +371,36 @@ class _AdversarialAutoencoderMixin:
 class AutoencAdvE(_AdversarialAutoencoderMixin, AutoencBaseE):
     """Adversarial encoder regularized against a Gaussian latent prior.
 
+    Parameters:
+        input_size (int): Number of input features per observation.
+        encoding_size (int): Size of the latent representation.
+        encoder_hidden_sizes (Sequence[int], default=(60, 60)): Hidden layer
+            widths for the encoder ``Q``.
+        decoder_hidden_sizes (Sequence[int], default=(60, 60)): Hidden layer
+            widths for the decoder ``P``.
+        discriminator_hidden_sizes (Sequence[int], default=(60, 60)): Hidden
+            layer widths for the Gaussian discriminator ``D_gauss``.
+        activation (str, default="relu"): Hidden activation function.
+        dropout (float, default=0.5): Dropout probability in ``[0, 1)``.
+        latent_prior_scale (float, default=5.0): Standard deviation of the
+            Gaussian prior sampled for adversarial regularization.
+        lr_encoder (float | None, default=None): Encoder learning rate (defaults
+            to ``1e-4``).
+        lr_decoder (float | None, default=None): Decoder learning rate (defaults
+            to ``1e-4``).
+        lr_generator (float | None, default=None): Generator learning rate
+            (defaults to ``5e-5``).
+        lr_discriminator (float | None, default=None): Discriminator learning
+            rate (defaults to ``5e-5``).
+        batch_size (int, default=1): Mini-batch size for training.
+        epochs (int, default=100): Maximum number of training epochs.
+        validation_strategy (str, default="static"): ``"static"`` or ``"dynamic"``.
+        stopping_rule (str, default="none"): Early-stopping rule.
+        random_state (int | None, default=None): Optional seed for reproducibility.
+        device (str | None, default=None): Torch device (defaults to CPU).
+        incremental (bool, default=True): Whether repeated ``fit`` calls continue
+            from existing weights.
+
     References:
         Makhzani, A., Shlens, J., Jaitly, N., Goodfellow, I., and Frey, B. (2016).
         Adversarial Autoencoders. ICLR Workshop.
@@ -391,6 +421,36 @@ class AutoencAdvE(_AdversarialAutoencoderMixin, AutoencBaseE):
 
 class AutoencAdvEd(_AdversarialAutoencoderMixin, AutoencBaseEd):
     """Adversarial encoder-decoder returning reconstructed observations.
+
+    Parameters:
+        input_size (int): Number of input features per observation.
+        encoding_size (int): Size of the latent representation.
+        encoder_hidden_sizes (Sequence[int], default=(60, 60)): Hidden layer
+            widths for the encoder ``Q``.
+        decoder_hidden_sizes (Sequence[int], default=(60, 60)): Hidden layer
+            widths for the decoder ``P``.
+        discriminator_hidden_sizes (Sequence[int], default=(60, 60)): Hidden
+            layer widths for the Gaussian discriminator ``D_gauss``.
+        activation (str, default="relu"): Hidden activation function.
+        dropout (float, default=0.5): Dropout probability in ``[0, 1)``.
+        latent_prior_scale (float, default=5.0): Standard deviation of the
+            Gaussian prior sampled for adversarial regularization.
+        lr_encoder (float | None, default=None): Encoder learning rate (defaults
+            to ``1e-4``).
+        lr_decoder (float | None, default=None): Decoder learning rate (defaults
+            to ``1e-4``).
+        lr_generator (float | None, default=None): Generator learning rate
+            (defaults to ``5e-5``).
+        lr_discriminator (float | None, default=None): Discriminator learning
+            rate (defaults to ``5e-5``).
+        batch_size (int, default=1): Mini-batch size for training.
+        epochs (int, default=100): Maximum number of training epochs.
+        validation_strategy (str, default="static"): ``"static"`` or ``"dynamic"``.
+        stopping_rule (str, default="none"): Early-stopping rule.
+        random_state (int | None, default=None): Optional seed for reproducibility.
+        device (str | None, default=None): Torch device (defaults to CPU).
+        incremental (bool, default=True): Whether repeated ``fit`` calls continue
+            from existing weights.
 
     References:
         Makhzani, A., Shlens, J., Jaitly, N., Goodfellow, I., and Frey, B. (2016).

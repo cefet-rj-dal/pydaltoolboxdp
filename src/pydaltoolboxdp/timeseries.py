@@ -261,6 +261,26 @@ class _TorchTsMixin:
 class TorchTsMlp(_TorchTsMixin, TsRegSW):
     """Feedforward neural forecaster over selected lagged inputs.
 
+    Parameters:
+        preprocess (object | None, default=None): Optional time-series normalizer.
+        input_size (int | None, default=None): Number of lagged input features.
+        input_map (Sequence[int] | None, default=None): Optional lag index map.
+        hidden_sizes (Sequence[int], default=(16, 8)): Hidden layer widths.
+        dropout (float, default=0.5): Dropout probability in ``[0, 1)``.
+        activation (str, default="relu"): Hidden activation function.
+        output_activation (str, default="none"): Output layer activation.
+        normalization (str, default="none"): ``"none"``, ``"batch"``, or ``"layer"``.
+        init_method (str, default="default"): Weight initialization scheme.
+        epochs (int, default=100): Maximum number of training epochs.
+        learning_rate (float, default=0.001): Adam optimizer learning rate.
+        batch_size (int, default=1): Mini-batch size for training.
+        validation_strategy (str, default="static"): ``"static"`` or ``"dynamic"``.
+        stopping_rule (str, default="none"): Early-stopping rule.
+        random_state (int | None, default=None): Optional seed for reproducibility.
+        device (str | None, default=None): Torch device (defaults to CPU).
+        incremental (bool, default=True): Whether repeated ``fit`` calls continue
+            from existing weights.
+
     References:
         Zhang, G., Patuwo, B. E., and Hu, M. Y. (1998). Forecasting with
         artificial neural networks: The state of the art. International Journal
@@ -367,6 +387,29 @@ class _Conv1DNetwork(nn.Module):
 
 class TsConv1D(_TorchTsMixin, TsRegSW):
     """One-dimensional convolutional sliding-window forecaster.
+
+    Parameters:
+        preprocess (object | None, default=None): Optional time-series normalizer.
+        input_size (int | None, default=None): Number of lagged input features.
+        input_map (Sequence[int] | None, default=None): Optional lag index map.
+        in_channels (int, default=1): Number of input channels.
+        sequence_length (int | None, default=None): Sequence length per channel.
+        conv_channels (int | Sequence[int], default=64): Conv1D output channels.
+        kernel_sizes (int | Sequence[int] | None, default=None): Conv1D kernel sizes.
+        strides (int | Sequence[int], default=1): Conv1D strides.
+        pooling (str, default="none"): ``"none"``, ``"max"``, or ``"avg"``.
+        pool_kernel_size (int, default=2): Pooling kernel size.
+        dense_hidden_sizes (int | Sequence[int], default=50): Dense head widths.
+        activation (str, default="relu"): Activation function.
+        epochs (int, default=100): Maximum number of training epochs.
+        learning_rate (float, default=0.001): Adam optimizer learning rate.
+        batch_size (int, default=1): Mini-batch size for training.
+        validation_strategy (str, default="static"): ``"static"`` or ``"dynamic"``.
+        stopping_rule (str, default="none"): Early-stopping rule.
+        random_state (int | None, default=None): Optional seed for reproducibility.
+        device (str | None, default=None): Torch device (defaults to CPU).
+        incremental (bool, default=True): Whether repeated ``fit`` calls continue
+            from existing weights.
 
     References:
         Bai, S., Kolter, J. Z., and Koltun, V. (2018). An Empirical Evaluation
@@ -476,6 +519,27 @@ class _LstmNetwork(nn.Module):
 class TsLstm(_TorchTsMixin, TsRegSW):
     """LSTM sliding-window forecaster with an optional dense head.
 
+    Parameters:
+        preprocess (object | None, default=None): Optional time-series normalizer.
+        input_size (int | None, default=None): Number of lagged input features.
+        input_map (Sequence[int] | None, default=None): Optional lag index map.
+        hidden_size (int | None, default=None): LSTM hidden state dimension.
+        sequence_length (int | None, default=None): Sequence length for reshaping.
+        num_layers (int, default=1): Number of stacked LSTM layers.
+        dropout (float, default=0.0): Inter-layer LSTM dropout in ``[0, 1)``.
+        bidirectional (bool, default=False): Whether to use a bidirectional LSTM.
+        mlp_hidden_sizes (Sequence[int], default=()): Optional dense head widths.
+        activation (str, default="relu"): Dense head activation function.
+        epochs (int, default=100): Maximum number of training epochs.
+        learning_rate (float, default=0.001): Adam optimizer learning rate.
+        batch_size (int, default=1): Mini-batch size for training.
+        validation_strategy (str, default="static"): ``"static"`` or ``"dynamic"``.
+        stopping_rule (str, default="none"): Early-stopping rule.
+        random_state (int | None, default=None): Optional seed for reproducibility.
+        device (str | None, default=None): Torch device (defaults to CPU).
+        incremental (bool, default=True): Whether repeated ``fit`` calls continue
+            from existing weights.
+
     References:
         Hochreiter, S., and Schmidhuber, J. (1997). Long Short-Term Memory.
         Neural Computation, 9(8):1735-1780.
@@ -574,6 +638,27 @@ class TsGru(_TorchTsMixin, TsRegSW):
     recursive multi-step forecasting, validation/early stopping, and
     incremental learning (``incremental=True`` by default).
 
+    Parameters:
+        preprocess (object | None, default=None): Optional time-series normalizer.
+        input_size (int | None, default=None): Number of lagged input features.
+        input_map (Sequence[int] | None, default=None): Optional lag index map.
+        hidden_size (int | None, default=None): GRU hidden state dimension.
+        sequence_length (int | None, default=None): Sequence length for reshaping.
+        num_layers (int, default=1): Number of stacked GRU layers.
+        dropout (float, default=0.0): Inter-layer GRU dropout in ``[0, 1)``.
+        bidirectional (bool, default=False): Whether to use a bidirectional GRU.
+        mlp_hidden_sizes (Sequence[int], default=()): Optional dense head widths.
+        activation (str, default="relu"): Dense head activation function.
+        epochs (int, default=100): Maximum number of training epochs.
+        learning_rate (float, default=0.001): Adam optimizer learning rate.
+        batch_size (int, default=1): Mini-batch size for training.
+        validation_strategy (str, default="static"): ``"static"`` or ``"dynamic"``.
+        stopping_rule (str, default="none"): Early-stopping rule.
+        random_state (int | None, default=None): Optional seed for reproducibility.
+        device (str | None, default=None): Torch device (defaults to CPU).
+        incremental (bool, default=True): Whether repeated ``fit`` calls continue
+            from existing weights.
+
     References:
         Cho, K., van Merriënboer, B., Gulcehre, C., Bahdanau, D., Bougares, F.,
         Schwenk, H., & Bengio, Y. (2014). Learning Phrase Representations using
@@ -586,8 +671,7 @@ class TsGru(_TorchTsMixin, TsRegSW):
         Paszke, A., et al. (2019). PyTorch. NeurIPS 32.
 
     Porting:
-        Native Deep ++ Python implementation paired with the thin ``reticulate``
-        adapter ``ts_gru`` in ``daltoolboxdp``. Fidelity: exact parity to
+        Mirrors ``ts_gru.R`` in ``daltoolboxdp``. Fidelity: exact parity to
         ``1e-7`` between Python and R; one-step/multi-step orchestration comes
         from ``TsRegSW``.
     """
@@ -747,6 +831,28 @@ class TsTcn(_TorchTsMixin, TsRegSW):
     recursive multi-step forecasting, validation/early stopping, and
     incremental learning (``incremental=True`` by default).
 
+    Parameters:
+        preprocess (object | None, default=None): Optional time-series normalizer.
+        input_size (int | None, default=None): Number of lagged input features.
+        input_map (Sequence[int] | None, default=None): Optional lag index map.
+        in_channels (int, default=1): Number of input channels.
+        sequence_length (int | None, default=None): Sequence length per channel.
+        num_channels (Sequence[int], default=(16, 16)): Channel widths for each
+            dilated residual block.
+        kernel_size (int, default=2): Causal 1D convolution kernel size.
+        dropout (float, default=0.0): Block dropout probability in ``[0, 1)``.
+        dense_hidden_sizes (Sequence[int], default=()): Optional dense head widths.
+        activation (str, default="relu"): Activation function.
+        epochs (int, default=100): Maximum number of training epochs.
+        learning_rate (float, default=0.001): Adam optimizer learning rate.
+        batch_size (int, default=1): Mini-batch size for training.
+        validation_strategy (str, default="static"): ``"static"`` or ``"dynamic"``.
+        stopping_rule (str, default="none"): Early-stopping rule.
+        random_state (int | None, default=None): Optional seed for reproducibility.
+        device (str | None, default=None): Torch device (defaults to CPU).
+        incremental (bool, default=True): Whether repeated ``fit`` calls continue
+            from existing weights.
+
     References:
         Bai, S., Kolter, J. Z., & Koltun, V. (2018). An Empirical Evaluation of
         Generic Convolutional and Recurrent Networks for Sequence Modeling.
@@ -754,8 +860,7 @@ class TsTcn(_TorchTsMixin, TsRegSW):
         Paszke, A., et al. (2019). PyTorch. NeurIPS 32.
 
     Porting:
-        Native Deep ++ Python implementation paired with the thin ``reticulate``
-        adapter ``ts_tcn`` in ``daltoolboxdp``. Fidelity: exact parity to
+        Mirrors ``ts_tcn.R`` in ``daltoolboxdp``. Fidelity: exact parity to
         ``1e-7`` between Python and R; one-step/multi-step orchestration comes
         from ``TsRegSW``.
     """
@@ -964,6 +1069,30 @@ class TsNbeats(_TorchTsMixin, TsRegSW):
     multi-step forecasting (via ``TsRegSW`` / ``TsRegswMv``), validation/early
     stopping, and incremental learning (``incremental=True`` by default).
 
+    Parameters:
+        preprocess (object | None, default=None): Optional time-series normalizer.
+        input_size (int | None, default=None): Number of lagged input features.
+        input_map (Sequence[int] | None, default=None): Optional lag index map.
+        stack_types (Sequence[str], default=("generic", "generic")): Sequence of
+            stack types (``"generic"``, ``"trend"``, ``"seasonality"``).
+        num_blocks (int, default=2): Number of residual blocks per stack.
+        num_layers (int, default=4): Fully connected layers per block.
+        hidden_size (int, default=32): Hidden width inside each block.
+        trend_degree (int, default=2): Polynomial degree for trend stacks.
+        harmonics (int | None, default=None): Fourier harmonics for seasonality stacks.
+        share_weights (bool, default=False): Whether blocks share weights within a stack.
+        dropout (float, default=0.0): Dropout probability in ``[0, 1)``.
+        activation (str, default="relu"): Activation function.
+        epochs (int, default=100): Maximum number of training epochs.
+        learning_rate (float, default=0.001): Adam optimizer learning rate.
+        batch_size (int, default=1): Mini-batch size for training.
+        validation_strategy (str, default="static"): ``"static"`` or ``"dynamic"``.
+        stopping_rule (str, default="none"): Early-stopping rule.
+        random_state (int | None, default=None): Optional seed for reproducibility.
+        device (str | None, default=None): Torch device (defaults to CPU).
+        incremental (bool, default=True): Whether repeated ``fit`` calls continue
+            from existing weights.
+
     References:
         Oreshkin, B. N., Carpov, D., Chapados, N., & Bengio, Y. (2020).
         N-BEATS: Neural basis expansion analysis for interpretable time series
@@ -972,8 +1101,7 @@ class TsNbeats(_TorchTsMixin, TsRegSW):
         Paszke, A., et al. (2019). PyTorch. NeurIPS 32.
 
     Porting:
-        Native Deep ++ Python implementation paired with the thin ``reticulate``
-        adapter ``ts_nbeats`` in ``daltoolboxdp``. Fidelity: exact parity to
+        Mirrors ``ts_nbeats.R`` in ``daltoolboxdp``. Fidelity: exact parity to
         ``1e-7`` between Python and R; one-step/multi-step orchestration comes
         from ``TsRegSW``.
     """
@@ -1105,6 +1233,31 @@ class TsPatchTst(_TorchTsMixin, TsRegSW):
     forecasting, validation/early stopping, and incremental learning
     (``incremental=True`` by default).
 
+    Parameters:
+        preprocess (object | None, default=None): Optional time-series normalizer.
+        input_size (int | None, default=None): Number of lagged input features.
+        input_map (Sequence[int] | None, default=None): Optional lag index map.
+        in_channels (int, default=1): Number of input channels.
+        sequence_length (int | None, default=None): Sequence length per channel.
+        patch_len (int, default=2): Length of each temporal patch.
+        stride (int | None, default=None): Stride between patches (defaults to
+            ``patch_len``).
+        d_model (int, default=16): Transformer embedding dimension.
+        nhead (int, default=2): Number of multi-head attention heads.
+        num_layers (int, default=2): Number of Transformer encoder layers.
+        dim_feedforward (int, default=32): Feedforward hidden dimension.
+        dropout (float, default=0.0): Dropout probability in ``[0, 1)``.
+        activation (str, default="gelu"): Transformer activation function.
+        epochs (int, default=100): Maximum number of training epochs.
+        learning_rate (float, default=0.001): Adam optimizer learning rate.
+        batch_size (int, default=1): Mini-batch size for training.
+        validation_strategy (str, default="static"): ``"static"`` or ``"dynamic"``.
+        stopping_rule (str, default="none"): Early-stopping rule.
+        random_state (int | None, default=None): Optional seed for reproducibility.
+        device (str | None, default=None): Torch device (defaults to CPU).
+        incremental (bool, default=True): Whether repeated ``fit`` calls continue
+            from existing weights.
+
     References:
         Nie, Y., Nguyen, N. H., Sinthong, P., & Kalagnanam, J. (2023). A Time
         Series is Worth 64 Words: Long-term Forecasting with Transformers.
@@ -1115,8 +1268,7 @@ class TsPatchTst(_TorchTsMixin, TsRegSW):
         Paszke, A., et al. (2019). PyTorch. NeurIPS 32.
 
     Porting:
-        Native Deep ++ Python implementation paired with the thin ``reticulate``
-        adapter ``ts_patchtst`` in ``daltoolboxdp``. Fidelity: exact parity to
+        Mirrors ``ts_patchtst.R`` in ``daltoolboxdp``. Fidelity: exact parity to
         ``1e-7`` between Python and R; one-step/multi-step orchestration comes
         from ``TsRegSW``.
     """

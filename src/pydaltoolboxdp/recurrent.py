@@ -182,6 +182,25 @@ class _LstmAutoencoderMixin(_DenseAutoencoderMixin):
 class AutoencLstmE(_LstmAutoencoderMixin, AutoencBaseE):
     """LSTM encoder for temporal dependencies within observation windows.
 
+    Parameters:
+        input_size (int): Number of input features per observation.
+        encoding_size (int): Size of the latent bottleneck representation.
+        lstm_hidden_size (int | None, default=None): Hidden size of the LSTM
+            layers (defaults to ``encoding_size``).
+        sequence_length (int | None, default=None): Sequence length used to
+            reshape inputs (must divide ``input_size``; defaults to ``input_size``).
+        num_layers (int, default=1): Number of stacked LSTM layers.
+        dropout (float, default=0.0): Inter-layer LSTM dropout in ``[0, 1)``.
+        batch_size (int, default=1): Mini-batch size for training.
+        epochs (int, default=100): Maximum number of training epochs.
+        learning_rate (float, default=0.001): Adam optimizer learning rate.
+        validation_strategy (str, default="static"): ``"static"`` or ``"dynamic"``.
+        stopping_rule (str, default="none"): Early-stopping rule.
+        random_state (int | None, default=None): Optional seed for reproducibility.
+        device (str | None, default=None): Torch device (defaults to CPU).
+        incremental (bool, default=True): Whether repeated ``fit`` calls continue
+            from existing weights.
+
     References:
         Hochreiter, S., and Schmidhuber, J. (1997). Long Short-Term Memory.
         Neural Computation, 9(8), 1735-1780.
@@ -203,6 +222,25 @@ class AutoencLstmE(_LstmAutoencoderMixin, AutoencBaseE):
 
 class AutoencLstmEd(_LstmAutoencoderMixin, AutoencBaseEd):
     """LSTM encoder-decoder that reconstructs observation windows.
+
+    Parameters:
+        input_size (int): Number of input features per observation.
+        encoding_size (int): Size of the latent bottleneck representation.
+        lstm_hidden_size (int | None, default=None): Hidden size of the LSTM
+            layers (defaults to ``encoding_size``).
+        sequence_length (int | None, default=None): Sequence length used to
+            reshape inputs (must divide ``input_size``; defaults to ``input_size``).
+        num_layers (int, default=1): Number of stacked LSTM layers.
+        dropout (float, default=0.0): Inter-layer LSTM dropout in ``[0, 1)``.
+        batch_size (int, default=1): Mini-batch size for training.
+        epochs (int, default=100): Maximum number of training epochs.
+        learning_rate (float, default=0.001): Adam optimizer learning rate.
+        validation_strategy (str, default="static"): ``"static"`` or ``"dynamic"``.
+        stopping_rule (str, default="none"): Early-stopping rule.
+        random_state (int | None, default=None): Optional seed for reproducibility.
+        device (str | None, default=None): Torch device (defaults to CPU).
+        incremental (bool, default=True): Whether repeated ``fit`` calls continue
+            from existing weights.
 
     References:
         Hochreiter, S., and Schmidhuber, J. (1997). Long Short-Term Memory.

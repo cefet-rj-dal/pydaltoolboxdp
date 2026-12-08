@@ -318,6 +318,26 @@ class _VariationalAutoencoderMixin:
 class AutoencVariationalE(_VariationalAutoencoderMixin, AutoencBaseE):
     """Variational encoder returning latent mean and variance parameters.
 
+    Parameters:
+        input_size (int): Number of input features per observation.
+        encoding_size (int): Dimension of the latent Gaussian distribution.
+        encoder_hidden_sizes (Sequence[int], default=(64, 32)): Hidden layer
+            widths for the encoder.
+        decoder_hidden_sizes (Sequence[int] | None, default=None): Hidden layer
+            widths for the decoder (defaults to reversed ``encoder_hidden_sizes``).
+        activation (str, default="leaky_relu"): Hidden activation function.
+        output_activation (str, default="sigmoid"): Decoder output activation.
+        reconstruction_loss (str, default="bce"): ``"bce"`` or ``"mse"``.
+        batch_size (int, default=1): Mini-batch size for training.
+        epochs (int, default=100): Maximum number of training epochs.
+        learning_rate (float, default=0.001): Adam optimizer learning rate.
+        validation_strategy (str, default="static"): ``"static"`` or ``"dynamic"``.
+        stopping_rule (str, default="none"): Early-stopping rule.
+        random_state (int | None, default=None): Optional seed for reproducibility.
+        device (str | None, default=None): Torch device (defaults to CPU).
+        incremental (bool, default=True): Whether repeated ``fit`` calls continue
+            from existing weights.
+
     References:
         Kingma, D. P., and Welling, M. (2014). Auto-Encoding Variational Bayes. ICLR.
 
@@ -338,6 +358,26 @@ class AutoencVariationalE(_VariationalAutoencoderMixin, AutoencBaseE):
 
 class AutoencVariationalEd(_VariationalAutoencoderMixin, AutoencBaseEd):
     """Variational encoder-decoder returning stochastic reconstructions.
+
+    Parameters:
+        input_size (int): Number of input features per observation.
+        encoding_size (int): Dimension of the latent Gaussian distribution.
+        encoder_hidden_sizes (Sequence[int], default=(64, 32)): Hidden layer
+            widths for the encoder.
+        decoder_hidden_sizes (Sequence[int] | None, default=None): Hidden layer
+            widths for the decoder (defaults to reversed ``encoder_hidden_sizes``).
+        activation (str, default="leaky_relu"): Hidden activation function.
+        output_activation (str, default="sigmoid"): Decoder output activation.
+        reconstruction_loss (str, default="bce"): ``"bce"`` or ``"mse"``.
+        batch_size (int, default=1): Mini-batch size for training.
+        epochs (int, default=100): Maximum number of training epochs.
+        learning_rate (float, default=0.001): Adam optimizer learning rate.
+        validation_strategy (str, default="static"): ``"static"`` or ``"dynamic"``.
+        stopping_rule (str, default="none"): Early-stopping rule.
+        random_state (int | None, default=None): Optional seed for reproducibility.
+        device (str | None, default=None): Torch device (defaults to CPU).
+        incremental (bool, default=True): Whether repeated ``fit`` calls continue
+            from existing weights.
 
     References:
         Kingma, D. P., and Welling, M. (2014). Auto-Encoding Variational Bayes. ICLR.

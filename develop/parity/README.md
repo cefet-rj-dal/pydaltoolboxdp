@@ -32,7 +32,8 @@ JSON references live here (Python repo); the reticulate gates live in the **R re
 | Variational autoencoder | `variational_ref.json` | `daltoolboxdp/.../variational_reticulate.R` | `test_quality_variational.py` |
 | Adversarial autoencoder | `adv_ref.json` | `daltoolboxdp/.../adv_reticulate.R` | `test_quality_adv.py` |
 | Supervised (cla/reg MLP, GB) | `supervised_ref.json` | `daltoolboxdp/.../supervised_reticulate.R` | `test_quality_supervised.py` |
-| Time series (MLP/Conv1D/LSTM) | `timeseries_ref.json` | `daltoolboxdp/.../timeseries_reticulate.R` | `test_quality_timeseries.py` |
+| Time series (MLP/Conv1D/LSTM/GRU/TCN/N-BEATS/PatchTST) | `timeseries_ref.json` | `daltoolboxdp/.../timeseries_reticulate.R` | `test_quality_timeseries.py` |
+| TranAD anomaly detector (`HanTranAd`) | n/a (native) | `daltoolboxdp/.../tranad_reticulate.R` | `test_events.py`, `test_incremental.py` |
 | Deep detectors (HAN/Waypoint) | `events_ref.json` | `events_reticulate.R` (here) | `test_quality_events.py` |
 
 > **Convention (Phase C2):** JSON references live here (Python repo, R-free at test time).

@@ -138,6 +138,23 @@ class _ConvAutoencoderMixin(_DenseAutoencoderMixin):
 class AutoencConvE(_ConvAutoencoderMixin, AutoencBaseE):
     """Conv1D encoder for local patterns within observation windows.
 
+    Parameters:
+        input_size (int): Number of input features per observation.
+        encoding_size (int): Size of the latent bottleneck representation.
+        hidden_channels (int, default=16): Channels in the outer Conv1D layers.
+        bottleneck_channels (int, default=32): Channels in the deepest Conv1D layer.
+        kernel_size (int, default=3): Positive odd 1D convolution kernel size.
+        batch_size (int, default=1): Mini-batch size for training.
+        epochs (int, default=100): Maximum number of training epochs.
+        learning_rate (float, default=0.001): Adam optimizer learning rate.
+        negative_slope (float, default=0.01): LeakyReLU negative slope.
+        validation_strategy (str, default="static"): ``"static"`` or ``"dynamic"``.
+        stopping_rule (str, default="none"): Early-stopping rule.
+        random_state (int | None, default=None): Optional seed for reproducibility.
+        device (str | None, default=None): Torch device (defaults to CPU).
+        incremental (bool, default=True): Whether repeated ``fit`` calls continue
+            from existing weights.
+
     References:
         Masci, J., Meier, U., Ciresan, D., and Schmidhuber, J. (2011).
         Stacked Convolutional Auto-Encoders for Hierarchical Feature Extraction.
@@ -161,6 +178,23 @@ class AutoencConvE(_ConvAutoencoderMixin, AutoencBaseE):
 
 class AutoencConvEd(_ConvAutoencoderMixin, AutoencBaseEd):
     """Conv1D encoder-decoder that reconstructs observation windows.
+
+    Parameters:
+        input_size (int): Number of input features per observation.
+        encoding_size (int): Size of the latent bottleneck representation.
+        hidden_channels (int, default=16): Channels in the outer Conv1D layers.
+        bottleneck_channels (int, default=32): Channels in the deepest Conv1D layer.
+        kernel_size (int, default=3): Positive odd 1D convolution kernel size.
+        batch_size (int, default=1): Mini-batch size for training.
+        epochs (int, default=100): Maximum number of training epochs.
+        learning_rate (float, default=0.001): Adam optimizer learning rate.
+        negative_slope (float, default=0.01): LeakyReLU negative slope.
+        validation_strategy (str, default="static"): ``"static"`` or ``"dynamic"``.
+        stopping_rule (str, default="none"): Early-stopping rule.
+        random_state (int | None, default=None): Optional seed for reproducibility.
+        device (str | None, default=None): Torch device (defaults to CPU).
+        incremental (bool, default=True): Whether repeated ``fit`` calls continue
+            from existing weights.
 
     References:
         Masci, J., Meier, U., Ciresan, D., and Schmidhuber, J. (2011).

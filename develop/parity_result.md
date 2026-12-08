@@ -102,6 +102,34 @@ biblioteca isolada e a wheel local 0.6.0 em venv CPU. As famílias supervisionad
 também passaram com warnings Python promovidos a erro. As tolerâncias e os eventos da matriz
 acima permaneceram inalterados.
 
+## Revalidação completa (3 camadas) — 2026-12-08 (`1.10.747` ↔ `1.10.747`)
+
+Executada auditoria completa das 3 camadas (`develop/parity.md`) sobre `pydaltoolboxdp 1.10.747` e
+`daltoolboxdp 1.10.747`:
+
+- **Camada 1 (Design & API):** **PASS** — 29 classes únicas em `pydaltoolboxdp.__all__` ↔ 27
+  construtores exportados em `daltoolboxdp/NAMESPACE` (+ `HanAutoencoder`/`HcpWaypoint` no
+  `harbinger`); convenções `snake_case` → `PascalCase` íntegras; `daltoolboxdp/inst/python`
+  ausente; zero `source_python` em `daltoolboxdp/R/`.
+- **Camada 2 (Behavioral):** **PASS** — `pytest` com **147 passed, 0 failed** (todas as 10 guardas
+  R-free `test_quality_*.py` + suítes unitárias, incrementais e de contrato); `ruff check src tests`
+  limpo; `test-incremental.R` no `daltoolboxdp` com **59 PASS, 0 FAIL**; todos os **11 gates
+  `*_reticulate.R`** (`adv`, `conv`, `denoise`, `dense`, `lstm`, `stacked`, `supervised`,
+  `timeseries`, `tranad`, `variational` e `events`) **`exact (tolerance=1e-7)`** (`Han` max diff
+  `2.66e-15`, `Waypoint` max diff `1.42e-14`, eventos e `tau` idênticos).
+- **Camada 3 (Documentation, Credit & Examples):** **PASS** —
+  - 29/29 classes Python com `Parameters:`, `References:` e `Porting:` (todos os 29 `.R` citados
+    existem nos repos irmãos `daltoolboxdp` e `harbinger`); referências 100% pareadas 1:1 entre
+    Python `References:` e R `@references` (27/27 arquivos em `daltoolboxdp/R/` alinhados e `.Rd`
+    regenerados via `roxygen2::roxygenise()`, mais `HcpWaypoint` alinhado às 7 referências do
+    `harbinger`); 0 frases de
+    `FORBIDDEN_DOCSTRING_PHRASES` em `src/` e `daltoolboxdp/R/`; 0 ocorrências de `CEFET/RJ`;
+    0 `.docx`; `notebooks/` ↔ `examples/` pareados (**62 ↔ 62** em Python, com 0 tracebacks e 0
+    links/imagens quebrados; **72 ↔ 72** em R); `README.md` de ambos os repos com logo, badges
+    dinâmicos e 0 versões hardcoded; `twine check dist/*` **PASSED**;
+    `tests/test_quality_contract.py` expandido para cobrir toda a Camada 3 e
+    `develop/parity/README.md` atualizado com `tranad_reticulate.R`.
+
 ## Revalidação completa (3 camadas) — 2026-12-07 (`1.10.737` ↔ `1.10.737`)
 
 Executada auditoria completa sobre `pydaltoolboxdp 1.10.737` (instalado do PyPI) e
@@ -218,7 +246,7 @@ o adaptador S3/reticulate e Python exercita diretamente a implementação compar
 
 ## Documentation, Credit & Examples Audit
 
-- **Docstrings & roxygen:** all 22+ exported classes audited with `References:`/`Porting:`; Deep ++ ownership boundary verified (zero leakage into base repos, zero `inst/python`).
-- **Examples:** 54 Python notebooks (`notebooks/conversor.py`); 13 Deep ++ event equivalence mapped above.
-- **README & PyPI metadata:** logo + dynamic badges, zero hardcoded versions or pairing tables.
-- **Contract guard:** `tests/test_quality_contract.py` implemented and passing (checks Python docstrings/references/prohibited terms, README/docx hygiene, and sibling `daltoolboxdp/R/` `@references`).
+- **Docstrings & roxygen:** 29/29 exported Python classes have `Parameters:`, `References:`, and `Porting:` (all 29 cited `.R` files verified in sibling repos); 27/27 `daltoolboxdp/R/` model files have `@references`; Deep ++ ownership boundary verified (zero leakage into base repos, zero `inst/python`, zero `source_python`).
+- **Examples:** 62 Python Markdown notebooks ↔ 62 rendered examples (`notebooks/conversor.py`, 0 tracebacks, 0 broken links/images); 72 ↔ 72 in `daltoolboxdp`; 13 Deep ++ event equivalence mapped above.
+- **README & PyPI metadata:** logo + dynamic badges, zero hardcoded versions or pairing tables, `twine check dist/*` passed.
+- **Contract guard:** `tests/test_quality_contract.py` passing (enforces `__all__` uniqueness, `Parameters:`/`References:`/`Porting:`, full `FORBIDDEN_DOCSTRING_PHRASES`, `UFCIRJ`, README/docx hygiene, `notebooks/`↔`examples/` parity with 0 tracebacks/broken links, sibling `daltoolboxdp/R/` `@references`, and existence of all `.R` files cited in `Porting:`).

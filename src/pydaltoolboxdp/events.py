@@ -36,6 +36,17 @@ class HanAutoencoder(Harbinger):
     them, and applies the Harbinger residual filtering pipeline to the summed
     reconstruction error of each window.
 
+    Parameters:
+        input_size (int): Sliding window length (number of time steps).
+        encoding_size (int): Latent bottleneck size of the underlying autoencoder.
+        encoder_class (type, default=AutoencEd): Encoder-decoder class to
+            instantiate when ``encoder`` is ``None``.
+        encoder (object | None, default=None): Optional pre-configured
+            encoder-decoder instance.
+        preprocess (object | None, default=None): Optional time-series
+            normalizer (defaults to ``TsNormGMinMax``).
+        **encoder_kwargs: Extra keyword arguments forwarded to ``encoder_class``.
+
     References:
         Sakurada, M., and Yairi, T. (2014). Anomaly Detection Using
         Autoencoders with Nonlinear Dimensionality Reduction. MLSDA 2014.
@@ -117,11 +128,42 @@ class HcpWaypoint(Harbinger):
     bilateral CUSUM supervisors; confirmed drift retrains the representation on
     the latest regime.
 
+    Parameters:
+        input_size (int): Sliding window length.
+        encoding_size (int): Latent bottleneck size of the underlying autoencoder.
+        warmup (int, default=500): Number of initial observations used for the
+            reference regime.
+        retrain_size (int, default=300): Window count used when retraining after
+            confirmed drift.
+        buffer_size (int, default=100): Rolling residual buffer length for
+            standardization.
+        k_factor (float, default=0.35): CUSUM reference slack parameter.
+        h_low (float, default=3.5): Lower CUSUM warning threshold.
+        h_high (float, default=6.0): Upper CUSUM drift confirmation threshold.
+        prob_tau (float, default=0.997): Quantile used to set the residual
+            threshold ``tau``.
+        epochs_init (int, default=40): Training epochs for initial warm-up fit.
+        epochs_retrain (int, default=20): Training epochs for adaptive retraining.
+        encoder_class (type, default=AutoencEd): Encoder-decoder class when
+            ``encoder`` is ``None``.
+        encoder (object | None, default=None): Optional pre-configured
+            encoder-decoder instance.
+        preprocess (object | None, default=None): Optional time-series normalizer.
+        **encoder_kwargs: Extra keyword arguments forwarded to ``encoder_class``.
+
     References:
+        Ogasawara, E., Salles, R., Porto, F., and Pacitti, E. (2025). Event
+        Detection in Time Series.
+        Salles, R., et al. (2020). Harbinger: Um framework para integração e
+        análise de métodos de detecção de eventos em séries temporais. SBBD.
         Ygorra, B., et al. (2021). Monitoring loss of tropical forest cover
         from Sentinel-1 time-series: A CuSum-based approach.
+        Ygorra, B., et al. (2024). A near-real-time tropical deforestation
+        monitoring algorithm based on the CuSum change detection method.
         De Ryck, T., et al. (2021). Change Point Detection in Time Series Data
         Using Autoencoders with a Time-Invariant Representation.
+        Cao, Z., et al. (2024). Change Point Detection in Multi-Channel Time
+        Series via a Time-Invariant Representation.
         Corizzo, R., et al. (2022). CPDGA: Change point driven growing
         auto-encoder for lifelong anomaly detection.
 
@@ -361,6 +403,26 @@ class HanTranAd(Harbinger):
     CPU by default, validation/early stopping, and incremental learning
     (``incremental=True`` by default).
 
+    Parameters:
+        input_size (int, default=10): Sliding window length.
+        d_model (int, default=16): Transformer embedding dimension.
+        nhead (int, default=2): Number of multi-head attention heads.
+        num_layers (int, default=1): Number of Transformer encoder/decoder layers.
+        dim_feedforward (int, default=32): Feedforward hidden dimension.
+        dropout (float, default=0.0): Dropout probability in ``[0, 1)``.
+        activation (str, default="gelu"): Transformer activation function.
+        epochs (int, default=20): Maximum number of training epochs.
+        learning_rate (float, default=0.001): Adam optimizer learning rate.
+        lr (float | None, default=None): Optional alias for ``learning_rate``.
+        batch_size (int, default=16): Mini-batch size for training.
+        validation_strategy (str, default="static"): ``"static"`` or ``"dynamic"``.
+        stopping_rule (str, default="none"): Early-stopping rule.
+        random_state (int | None, default=None): Optional seed for reproducibility.
+        device (str | None, default=None): Torch device (defaults to CPU).
+        preprocess (object | None, default=None): Optional time-series normalizer.
+        incremental (bool, default=True): Whether repeated ``fit`` calls continue
+            from existing weights.
+
     References:
         Tuli, S., Casale, G., & Jennings, N. R. (2022). TranAD: Deep
         Transformer Networks for Anomaly Detection in Multivariate Time Series
@@ -372,8 +434,7 @@ class HanTranAd(Harbinger):
         análise de métodos de detecção de eventos em séries temporais. SBBD.
 
     Porting:
-        Native Deep ++ Python implementation paired with the thin ``reticulate``
-        adapter ``han_tranad`` in ``daltoolboxdp``. Fidelity: exact parity to
+        Mirrors ``han_tranad.R`` in ``daltoolboxdp``. Fidelity: exact parity to
         ``1e-7`` between Python and R for anomaly scores, thresholds, and
         detected events.
     """

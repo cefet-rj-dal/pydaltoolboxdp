@@ -349,6 +349,27 @@ class _DenseAutoencoderMixin:
 class AutoencE(_DenseAutoencoderMixin, AutoencBaseE):
     """Dense encoder that returns a learned latent representation.
 
+    Parameters:
+        input_size (int): Number of input features per observation.
+        encoding_size (int): Size of the latent bottleneck representation.
+        encoder_hidden_sizes (int | Sequence[int], default=64): Hidden layer
+            widths for the encoder stack.
+        decoder_hidden_sizes (int | Sequence[int] | None, default=None): Hidden
+            layer widths for the decoder stack (defaults to reversed
+            ``encoder_hidden_sizes``).
+        activation (str, default="relu"): Hidden activation function.
+        output_activation (str, default="none"): Decoder output activation.
+        batch_size (int, default=1): Mini-batch size for training.
+        epochs (int, default=100): Maximum number of training epochs.
+        learning_rate (float, default=0.001): Adam optimizer learning rate.
+        validation_strategy (str, default="static"): ``"static"`` or ``"dynamic"``.
+        stopping_rule (str, default="none"): ``"none"``, ``"patience"``,
+            ``"sma"``, ``"ema"``, or ``"h"``.
+        random_state (int | None, default=None): Optional seed for reproducibility.
+        device (str | None, default=None): Torch device (defaults to CPU).
+        incremental (bool, default=True): Whether repeated ``fit`` calls continue
+            from existing weights.
+
     References:
         Hinton, G. E., and Salakhutdinov, R. R. (2006). Reducing the
         Dimensionality of Data with Neural Networks. Science, 313(5786):504-507.
@@ -371,6 +392,27 @@ class AutoencE(_DenseAutoencoderMixin, AutoencBaseE):
 
 class AutoencEd(_DenseAutoencoderMixin, AutoencBaseEd):
     """Dense encoder-decoder that returns reconstructed observations.
+
+    Parameters:
+        input_size (int): Number of input features per observation.
+        encoding_size (int): Size of the latent bottleneck representation.
+        encoder_hidden_sizes (int | Sequence[int], default=64): Hidden layer
+            widths for the encoder stack.
+        decoder_hidden_sizes (int | Sequence[int] | None, default=None): Hidden
+            layer widths for the decoder stack (defaults to reversed
+            ``encoder_hidden_sizes``).
+        activation (str, default="relu"): Hidden activation function.
+        output_activation (str, default="none"): Decoder output activation.
+        batch_size (int, default=1): Mini-batch size for training.
+        epochs (int, default=100): Maximum number of training epochs.
+        learning_rate (float, default=0.001): Adam optimizer learning rate.
+        validation_strategy (str, default="static"): ``"static"`` or ``"dynamic"``.
+        stopping_rule (str, default="none"): ``"none"``, ``"patience"``,
+            ``"sma"``, ``"ema"``, or ``"h"``.
+        random_state (int | None, default=None): Optional seed for reproducibility.
+        device (str | None, default=None): Torch device (defaults to CPU).
+        incremental (bool, default=True): Whether repeated ``fit`` calls continue
+            from existing weights.
 
     References:
         Hinton, G. E., and Salakhutdinov, R. R. (2006). Reducing the
@@ -406,6 +448,27 @@ class _DenoisingAutoencoderMixin(_DenseAutoencoderMixin):
 class AutoencDenoiseE(_DenoisingAutoencoderMixin, AutoencBaseE):
     """Denoising encoder that learns latent representations from corrupted inputs.
 
+    Parameters:
+        input_size (int): Number of input features per observation.
+        encoding_size (int): Size of the latent bottleneck representation.
+        noise_factor (float, default=0.3): Standard deviation of Gaussian
+            corruption added to training inputs.
+        encoder_hidden_sizes (int | Sequence[int], default=64): Hidden layer
+            widths for the encoder stack.
+        decoder_hidden_sizes (int | Sequence[int] | None, default=None): Hidden
+            layer widths for the decoder stack.
+        activation (str, default="relu"): Hidden activation function.
+        output_activation (str, default="none"): Decoder output activation.
+        batch_size (int, default=1): Mini-batch size for training.
+        epochs (int, default=100): Maximum number of training epochs.
+        learning_rate (float, default=0.001): Adam optimizer learning rate.
+        validation_strategy (str, default="static"): ``"static"`` or ``"dynamic"``.
+        stopping_rule (str, default="none"): Early-stopping rule.
+        random_state (int | None, default=None): Optional seed for reproducibility.
+        device (str | None, default=None): Torch device (defaults to CPU).
+        incremental (bool, default=True): Whether repeated ``fit`` calls continue
+            from existing weights.
+
     References:
         Vincent, P., Larochelle, H., Bengio, Y., and Manzagol, P. A. (2008).
         Extracting and Composing Robust Features with Denoising Autoencoders.
@@ -427,6 +490,27 @@ class AutoencDenoiseE(_DenoisingAutoencoderMixin, AutoencBaseE):
 
 class AutoencDenoiseEd(_DenoisingAutoencoderMixin, AutoencBaseEd):
     """Denoising encoder-decoder that reconstructs clean observations.
+
+    Parameters:
+        input_size (int): Number of input features per observation.
+        encoding_size (int): Size of the latent bottleneck representation.
+        noise_factor (float, default=0.3): Standard deviation of Gaussian
+            corruption added to training inputs.
+        encoder_hidden_sizes (int | Sequence[int], default=64): Hidden layer
+            widths for the encoder stack.
+        decoder_hidden_sizes (int | Sequence[int] | None, default=None): Hidden
+            layer widths for the decoder stack.
+        activation (str, default="relu"): Hidden activation function.
+        output_activation (str, default="none"): Decoder output activation.
+        batch_size (int, default=1): Mini-batch size for training.
+        epochs (int, default=100): Maximum number of training epochs.
+        learning_rate (float, default=0.001): Adam optimizer learning rate.
+        validation_strategy (str, default="static"): ``"static"`` or ``"dynamic"``.
+        stopping_rule (str, default="none"): Early-stopping rule.
+        random_state (int | None, default=None): Optional seed for reproducibility.
+        device (str | None, default=None): Torch device (defaults to CPU).
+        incremental (bool, default=True): Whether repeated ``fit`` calls continue
+            from existing weights.
 
     References:
         Vincent, P., Larochelle, H., Bengio, Y., and Manzagol, P. A. (2008).

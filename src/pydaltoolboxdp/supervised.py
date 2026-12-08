@@ -37,6 +37,20 @@ class SkclaGb(SklearnClassification):
     probabilities in ``slevels`` order, as required by the DAL classification
     contract.
 
+    Parameters:
+        attribute (str): Target column name in the training DataFrame.
+        slevels (Sequence | None, default=None): Ordered class labels.
+        n_estimators (int, default=100): Number of boosting stages.
+        learning_rate (float, default=0.1): Shrinkage applied to each tree.
+        max_depth (int, default=3): Maximum depth of individual regression trees.
+        subsample (float, default=1.0): Fraction of samples used per base learner.
+        min_samples_split (int, default=2): Minimum samples to split an internal node.
+        min_samples_leaf (int, default=1): Minimum samples required at a leaf node.
+        loss (str, default="log_loss"): Loss function optimized by boosting.
+        random_state (int | None, default=None): Optional seed for reproducibility.
+        incremental (bool, default=True): Enables scikit-learn ``warm_start``
+            across repeated ``fit`` calls.
+
     References:
         Friedman, J. H. (2001). Greedy Function Approximation: A Gradient
         Boosting Machine. Annals of Statistics, 29(5):1189-1232.
@@ -424,6 +438,29 @@ class _TorchMlpMixin:
 class TorchClaMlp(_TorchMlpMixin, Classification):
     """Configurable PyTorch multilayer perceptron classifier.
 
+    Parameters:
+        attribute (str): Target column name in the training DataFrame.
+        slevels (Sequence): Ordered class labels.
+        input_size (int): Number of input features.
+        hidden_sizes (int | Sequence[int]): Hidden layer widths.
+        num_classes (int | None, default=None): Number of output classes
+            (defaults to ``len(slevels)``).
+        dropout (float, default=0.5): Dropout probability in ``[0, 1)``.
+        activation (str, default="relu"): Hidden activation function.
+        normalization (str, default="none"): ``"none"``, ``"batch"``, or ``"layer"``.
+        init_method (str, default="default"): Weight initialization scheme.
+        epochs (int, default=100): Maximum number of training epochs.
+        learning_rate (float, default=0.001): Adam optimizer learning rate.
+        lr (float | None, default=None): Optional alias for ``learning_rate``.
+        validation_strategy (str, default="static"): ``"static"`` or ``"dynamic"``.
+        stopping_rule (str, default="none"): Early-stopping rule.
+        batch_size (int, default=1): Mini-batch size for training.
+        weight_decay (float, default=0.0): L2 regularization penalty.
+        random_state (int | None, default=None): Optional seed for reproducibility.
+        device (str | None, default=None): Torch device (defaults to CPU).
+        incremental (bool, default=True): Whether repeated ``fit`` calls continue
+            from existing weights.
+
     References:
         Goodfellow, I., Bengio, Y., and Courville, A. (2016). Deep Learning.
         MIT Press, chapter 6.
@@ -519,6 +556,27 @@ class TorchClaMlp(_TorchMlpMixin, Classification):
 
 class TorchRegMlp(_TorchMlpMixin, Regression):
     """Configurable PyTorch multilayer perceptron regressor.
+
+    Parameters:
+        attribute (str): Target column name in the training DataFrame.
+        hidden_sizes (int | Sequence[int]): Hidden layer widths.
+        input_size (int | None, default=None): Number of input features
+            (inferred from data when ``None``).
+        dropout (float, default=0.5): Dropout probability in ``[0, 1)``.
+        activation (str, default="relu"): Hidden activation function.
+        output_activation (str, default="none"): Output layer activation.
+        normalization (str, default="none"): ``"none"``, ``"batch"``, or ``"layer"``.
+        init_method (str, default="default"): Weight initialization scheme.
+        epochs (int, default=100): Maximum number of training epochs.
+        learning_rate (float, default=0.001): Adam optimizer learning rate.
+        lr (float | None, default=None): Optional alias for ``learning_rate``.
+        validation_strategy (str, default="static"): ``"static"`` or ``"dynamic"``.
+        stopping_rule (str, default="none"): Early-stopping rule.
+        batch_size (int, default=1): Mini-batch size for training.
+        random_state (int | None, default=None): Optional seed for reproducibility.
+        device (str | None, default=None): Torch device (defaults to CPU).
+        incremental (bool, default=True): Whether repeated ``fit`` calls continue
+            from existing weights.
 
     References:
         Goodfellow, I., Bengio, Y., and Courville, A. (2016). Deep Learning.
@@ -703,6 +761,31 @@ class TorchTabResnet(_TorchMlpMixin):
     predictions. Supports CPU by default, validation/early stopping, and
     incremental learning (``incremental=True`` by default).
 
+    Parameters:
+        attribute (str): Target column name in the training DataFrame.
+        slevels (Sequence | None, default=None): Ordered class labels for
+            classification; ``None`` selects regression mode.
+        input_size (int | None, default=None): Number of input features
+            (inferred from data when ``None``).
+        d_block (int, default=64): Width of each residual block.
+        num_blocks (int, default=2): Number of residual blocks.
+        d_hidden (int | None, default=None): Inner hidden dimension of each
+            residual block (defaults to ``d_block``).
+        dropout (float, default=0.1): Hidden dropout probability in ``[0, 1)``.
+        residual_dropout (float | None, default=None): Post-projection residual
+            dropout probability.
+        activation (str, default="relu"): Block activation function.
+        normalization (str, default="batch"): ``"batch"``, ``"layer"``, or ``"none"``.
+        epochs (int, default=100): Maximum number of training epochs.
+        learning_rate (float, default=0.001): Adam optimizer learning rate.
+        batch_size (int, default=16): Mini-batch size for training.
+        validation_strategy (str, default="static"): ``"static"`` or ``"dynamic"``.
+        stopping_rule (str, default="none"): Early-stopping rule.
+        random_state (int | None, default=None): Optional seed for reproducibility.
+        device (str | None, default=None): Torch device (defaults to CPU).
+        incremental (bool, default=True): Whether repeated ``fit`` calls continue
+            from existing weights.
+
     References:
         Gorishniy, Y., Rubachev, I., Khrulkov, V., & Babenko, A. (2021).
         Revisiting Deep Learning Models for Tabular Data. Advances in Neural
@@ -713,8 +796,7 @@ class TorchTabResnet(_TorchMlpMixin):
         Paszke, A., et al. (2019). PyTorch. NeurIPS 32.
 
     Porting:
-        Native Deep ++ Python implementation paired with the thin ``reticulate``
-        adapter ``torch_tab_resnet`` in ``daltoolboxdp``. Fidelity: exact parity
+        Mirrors ``torch_tab_resnet.R`` in ``daltoolboxdp``. Fidelity: exact parity
         to ``1e-7`` between Python and R for both classification and regression.
     """
 
@@ -1094,6 +1176,28 @@ class TorchTabFtTransformer(_TorchMlpMixin):
     validation/early stopping, and incremental learning (``incremental=True``
     by default).
 
+    Parameters:
+        attribute (str): Target column name in the training DataFrame.
+        slevels (Sequence | None, default=None): Ordered class labels for
+            classification; ``None`` selects regression mode.
+        cat_cols (Sequence[str] | None, default=None): Explicit categorical
+            column names (auto-detected from non-numeric columns when ``None``).
+        d_token (int, default=16): Token embedding dimension.
+        nhead (int, default=2): Number of multi-head attention heads.
+        num_layers (int, default=2): Number of Transformer encoder layers.
+        dim_feedforward (int, default=32): Feedforward hidden dimension.
+        dropout (float, default=0.1): Dropout probability in ``[0, 1)``.
+        activation (str, default="gelu"): Transformer activation function.
+        epochs (int, default=100): Maximum number of training epochs.
+        learning_rate (float, default=0.001): Adam optimizer learning rate.
+        batch_size (int, default=16): Mini-batch size for training.
+        validation_strategy (str, default="static"): ``"static"`` or ``"dynamic"``.
+        stopping_rule (str, default="none"): Early-stopping rule.
+        random_state (int | None, default=None): Optional seed for reproducibility.
+        device (str | None, default=None): Torch device (defaults to CPU).
+        incremental (bool, default=True): Whether repeated ``fit`` calls continue
+            from existing weights.
+
     References:
         Gorishniy, Y., Rubachev, I., Khrulkov, V., & Babenko, A. (2021).
         Revisiting Deep Learning Models for Tabular Data. Advances in Neural
@@ -1104,8 +1208,7 @@ class TorchTabFtTransformer(_TorchMlpMixin):
         Paszke, A., et al. (2019). PyTorch. NeurIPS 32.
 
     Porting:
-        Native Deep ++ Python implementation paired with the thin ``reticulate``
-        adapter ``torch_tab_fttransformer`` in ``daltoolboxdp``. Fidelity: exact
+        Mirrors ``torch_tab_fttransformer.R`` in ``daltoolboxdp``. Fidelity: exact
         parity to ``1e-7`` between Python and R for both classification and
         regression (including mixed numeric and categorical features).
     """

@@ -392,9 +392,34 @@ class _StackedAutoencoderMixin:
 class AutoencStackedE(_StackedAutoencoderMixin, AutoencBaseE):
     """Greedy stacked encoder that learns hierarchical representations.
 
+    Parameters:
+        input_size (int): Number of input features per observation.
+        encoding_size (int): Default latent size per stacked stage.
+        k (int, default=3): Number of stacked autoencoder stages.
+        encoding_sizes (Sequence[int] | None, default=None): Optional per-stage
+            latent dimensions (overrides ``k`` copies of ``encoding_size``).
+        encoder_hidden_sizes (int | Sequence[int], default=64): Hidden layer
+            widths for each stage encoder.
+        decoder_hidden_sizes (int | Sequence[int] | None, default=None): Hidden
+            layer widths for each stage decoder.
+        activation (str, default="relu"): Hidden activation function.
+        output_activation (str, default="none"): Decoder output activation.
+        batch_size (int, default=1): Mini-batch size for training.
+        epochs (int, default=100): Maximum number of training epochs per stage.
+        learning_rate (float, default=0.001): Adam optimizer learning rate.
+        validation_strategy (str, default="static"): ``"static"`` or ``"dynamic"``.
+        stopping_rule (str, default="none"): Early-stopping rule.
+        random_state (int | None, default=None): Optional seed for reproducibility.
+        device (str | None, default=None): Torch device (defaults to CPU).
+        incremental (bool, default=True): Whether repeated ``fit`` calls continue
+            from existing weights.
+
     References:
         Bengio, Y., Lamblin, P., Popovici, D., and Larochelle, H. (2007).
         Greedy Layer-Wise Training of Deep Networks. NeurIPS 19.
+        Vincent, P., Larochelle, H., Lajoie, I., Bengio, Y., and Manzagol, P.-A. (2010).
+        Stacked Denoising Autoencoders: Learning Useful Representations in a
+        Deep Network with a Local Denoising Criterion. JMLR, 11:3371-3408.
 
     Porting:
         Mirrors ``autoenc_stacked_e.R`` and replaces
@@ -414,9 +439,34 @@ class AutoencStackedE(_StackedAutoencoderMixin, AutoencBaseE):
 class AutoencStackedEd(_StackedAutoencoderMixin, AutoencBaseEd):
     """Greedy stacked encoder-decoder that reconstructs observations.
 
+    Parameters:
+        input_size (int): Number of input features per observation.
+        encoding_size (int): Default latent size per stacked stage.
+        k (int, default=3): Number of stacked autoencoder stages.
+        encoding_sizes (Sequence[int] | None, default=None): Optional per-stage
+            latent dimensions (overrides ``k`` copies of ``encoding_size``).
+        encoder_hidden_sizes (int | Sequence[int], default=64): Hidden layer
+            widths for each stage encoder.
+        decoder_hidden_sizes (int | Sequence[int] | None, default=None): Hidden
+            layer widths for each stage decoder.
+        activation (str, default="relu"): Hidden activation function.
+        output_activation (str, default="none"): Decoder output activation.
+        batch_size (int, default=1): Mini-batch size for training.
+        epochs (int, default=100): Maximum number of training epochs per stage.
+        learning_rate (float, default=0.001): Adam optimizer learning rate.
+        validation_strategy (str, default="static"): ``"static"`` or ``"dynamic"``.
+        stopping_rule (str, default="none"): Early-stopping rule.
+        random_state (int | None, default=None): Optional seed for reproducibility.
+        device (str | None, default=None): Torch device (defaults to CPU).
+        incremental (bool, default=True): Whether repeated ``fit`` calls continue
+            from existing weights.
+
     References:
         Bengio, Y., Lamblin, P., Popovici, D., and Larochelle, H. (2007).
         Greedy Layer-Wise Training of Deep Networks. NeurIPS 19.
+        Vincent, P., Larochelle, H., Lajoie, I., Bengio, Y., and Manzagol, P.-A. (2010).
+        Stacked Denoising Autoencoders: Learning Useful Representations in a
+        Deep Network with a Local Denoising Criterion. JMLR, 11:3371-3408.
 
     Porting:
         Mirrors ``autoenc_stacked_ed.R`` and replaces

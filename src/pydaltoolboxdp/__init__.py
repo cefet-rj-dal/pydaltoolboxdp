@@ -45,4 +45,4 @@ __all__ = [
     "TsPatchTst",
     "TsTcn",
 ]
-__version__ = "1.10.737"
+__version__ = "1.10.747"
