@@ -55,6 +55,8 @@ lados).
 | `autoenc_variational_ed` → `AutoencVariationalEd` | bit a bit (`0.0`) | exato (`1e-7`) | reconstrução estocástica, MSE e seed | `test_quality_variational.py` |
 | `autoenc_adv_e` → `AutoencAdvE` | bit a bit (`0.0`) | exato (`1e-7`) | latente adversarial, forma e seed | `test_quality_adv.py` |
 | `autoenc_adv_ed` → `AutoencAdvEd` | bit a bit (`0.0`) | exato (`1e-7`) | reconstrução adversarial e MSE | `test_quality_adv.py` |
+| `autoenc_pca_e` → `AutoencPcaE` | n/a (nativa) | exato (`1e-7`) | scores latentes PCA (`abs`), variância explicada e ortonormalidade | `test_autoencoder.py`, `test_quality_pca.py` |
+| `autoenc_pca_ed` → `AutoencPcaEd` | n/a (nativa) | exato (`1e-7`) | reconstrução linear ótima, MSE e variância explicada | `test_autoencoder.py`, `test_quality_pca.py` |
 | `skcla_gb` → `SkclaGb` | bit a bit (`0.0`) | exato (`1e-7`) | ordem de classes, probabilidades e decisão | `test_quality_supervised.py` |
 | `torch_cla_mlp` → `TorchClaMlp` | bit a bit (`0.0`) | exato (`1e-7`) | loss, probabilidades, decisão e seed | `test_supervised.py`, `test_quality_supervised.py` |
 | `torch_reg_mlp` → `TorchRegMlp` | bit a bit (`0.0`) | exato (`1e-7`) | loss, vetor previsto, métricas e seed | `test_supervised.py`, `test_quality_supervised.py` |
@@ -105,31 +107,30 @@ biblioteca isolada e a wheel local 0.6.0 em venv CPU. As famílias supervisionad
 também passaram com warnings Python promovidos a erro. As tolerâncias e os eventos da matriz
 acima permaneceram inalterados.
 
-## Revalidação completa (3 camadas) — 2026-12-16 (`1.11.757` ↔ `1.11.757`)
+## Revalidação completa (3 camadas) — 2026-12-16 (`1.12.767` ↔ `1.12.767`)
 
-Executada auditoria completa das 3 camadas (`develop/parity.md`) sobre `pydaltoolboxdp 1.11.757`
-(instalado em modo editável; já publicado no PyPI como `1.11.757`) e `daltoolboxdp 1.11.757`
-(versão Boeing alinhada, instalado localmente, `notebooks/conversor.R` `79/79` ok e `R CMD check --as-cran` limpo):
+Executada auditoria completa das 3 camadas (`develop/parity.md`) sobre `pydaltoolboxdp 1.12.767`
+e `daltoolboxdp 1.12.767` (incluindo `AutoencPcaE`/`AutoencPcaEd` e as 5 extensões `1.11`):
 
-- **Camada 1 (Design & API):** **PASS** — **34** classes únicas em `pydaltoolboxdp.__all__` ↔
-  **32** construtores exportados em `daltoolboxdp/NAMESPACE` (+ `HanAutoencoder`/`HcpWaypoint` no
-  `harbinger`), incluindo as 5 extensões novas da `1.11` (`SkcluSpectral`, `SkimpKnn`,
-  `SkfsKbest`, `SkfsRfe`, `SkfsModel`); `0` símbolos sem par; `daltoolboxdp/inst/python` ausente;
-  zero `source_python` em `daltoolboxdp/R/`.
-- **Camada 2 (Behavioral):** **PASS** — `pytest` no `pydaltoolboxdp` com **160 passed, 0 failed**
-  (todas as guardas R-free `test_quality_*.py` + unitárias + incrementais + contrato);
-  `testthat::test_local()` no `daltoolboxdp` com **69 PASS, 0 FAIL, 0 WARN** (`clustering`: 4,
-  `incremental`: 59, `preprocessing`: 6); todos os **11 gates `*_reticulate.R`** (`adv`, `conv`,
-  `denoise`, `dense`, `lstm`, `stacked`, `supervised`, `timeseries`, `tranad`, `variational` e
-  `events`) **`exact (tolerance=1e-7)`** (`Han` max diff `2.66e-15`, `Waypoint` max diff
-  `1.42e-14`, eventos e `tau` idênticos); `ruff check src tests` limpo (6 ajustes automáticos de
-  ordenação de imports / `PYI041` aplicados).
+- **Camada 1 (Design & API):** **PASS** — **36** classes únicas em `pydaltoolboxdp.__all__` ↔
+  **34** construtores exportados em `daltoolboxdp/NAMESPACE` (+ `HanAutoencoder`/`HcpWaypoint` no
+  `harbinger`), incluindo `AutoencPcaE`/`AutoencPcaEd` e as 5 extensões `1.11` (`SkcluSpectral`,
+  `SkimpKnn`, `SkfsKbest`, `SkfsRfe`, `SkfsModel`); `0` símbolos sem par;
+  `daltoolboxdp/inst/python` ausente; zero `source_python` em `daltoolboxdp/R/`.
+- **Camada 2 (Behavioral):** **PASS** — `pytest` no `pydaltoolboxdp` com **167 passed, 0 failed**
+  (todas as guardas R-free `test_quality_*.py`, incluindo `test_quality_pca.py` + `pca_ref.json`,
+  unitárias, incrementais e contrato); `testthat::test_local()` no `daltoolboxdp` com
+  **74 PASS, 0 FAIL, 0 WARN** (`autoenc-pca`: 5, `clustering`: 4, `incremental`: 59,
+  `preprocessing`: 6); todos os **12 gates `*_reticulate.R`** (`adv`, `conv`, `denoise`, `dense`,
+  `lstm`, `pca`, `stacked`, `supervised`, `timeseries`, `tranad`, `variational` e `events`)
+  **`exact (tolerance=1e-7)`** (`Han` max diff `2.66e-15`, `Waypoint` max diff `1.42e-14`,
+  eventos e `tau` idênticos); `ruff check src tests` limpo.
 - **Camada 3 (Documentation, Credit & Examples):** **PASS** — `tests/test_quality_contract.py`
-  com **41 passed, 0 failed** (`34/34` classes Python com `Parameters:`, `References:` e
-  `Porting:`, `32/32` arquivos R com `@references` alinhados, 0 frases proibidas, `UFCIRJ`,
+  com **43 passed, 0 failed** (`36/36` classes Python com `Parameters:`, `References:` e
+  `Porting:`, `34/34` arquivos R com `@references` pareadas 1:1, 0 frases proibidas, `UFCIRJ`,
   READMEs com badges dinâmicos e 0 versões hardcoded, `notebooks/` ↔ `examples/` pareados com
-  `59 ↔ 59` notebooks Python e `68 ↔ 68` notebooks R, `0` `.docx`, `0` tracebacks, `0` links
-  quebrados).
+  `61 ↔ 61` notebooks Python e `70 ↔ 70` notebooks R, `0` `.docx`, `0` tracebacks, `0` links
+  quebrados); `R CMD check --as-cran` limpo (**0 errors | 0 warnings | 0 notes**).
 
 ## Revalidação completa (3 camadas) — 2026-12-08 (`1.10.747` ↔ `1.10.747`)
 
@@ -199,6 +200,7 @@ Legenda: ✅ implementado · 🔜 próximo · ⬜ planejado · 🗑 redundante/r
 | `autoenc_stacked_e/ed` | `AutoencStackedE/Ed` | `AutoencBaseE/Ed` | ✅ 0.3.0 (ponte R e paridade) |
 | `autoenc_variational_e/ed` | `AutoencVariationalE/Ed` | `AutoencBaseE/Ed` | ✅ 0.3.0 (ponte R e paridade) |
 | `autoenc_adv_e/ed` | `AutoencAdvE/Ed` | `AutoencBaseE/Ed` | ✅ 0.3.0 (ponte R e paridade) |
+| `autoenc_pca_e/ed` | `AutoencPcaE/Ed` | `AutoencBaseE/Ed` | ✅ 1.12.767 (ponte R e paridade) |
 
 ### Classificação e regressão (`pydaltoolbox`)
 

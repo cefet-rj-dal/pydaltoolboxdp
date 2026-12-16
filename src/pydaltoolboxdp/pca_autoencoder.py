@@ -85,6 +85,52 @@ class _PcaAutoencoderMixin:
         self.epochs_done_ = 0
         return self
 
+    def set_fitted_parameters(
+        self,
+        mean,
+        components,
+        singular_values=None,
+        explained_variance=None,
+        explained_variance_ratio=None,
+        train_loss=None,
+    ):
+        """Load an equivalent PCA solution computed by a host-language LAPACK.
+
+        This keeps cross-language adapters numerically identical to their
+        native PCA implementation while preserving the autoencoder contract.
+        """
+        mean = np.asarray(mean, dtype=np.float64).reshape(-1)
+        components = np.asarray(components, dtype=np.float64)
+        if mean.shape != (self.input_size,):
+            raise ValueError("mean has an incompatible shape")
+        if components.shape != (self.input_size, self.encoding_size):
+            raise ValueError("components have an incompatible shape")
+        if not np.isfinite(mean).all() or not np.isfinite(components).all():
+            raise ValueError("PCA parameters contain non-finite values")
+        self.mean_ = mean.copy()
+        self.components_ = components.copy()
+        self.singular_values_ = (
+            np.asarray(singular_values, dtype=np.float64).reshape(-1).copy()
+            if singular_values is not None
+            else np.empty(0, dtype=np.float64)
+        )
+        self.explained_variance_ = (
+            np.asarray(explained_variance, dtype=np.float64).reshape(-1).copy()
+            if explained_variance is not None
+            else np.empty(0, dtype=np.float64)
+        )
+        self.explained_variance_ratio_ = (
+            np.asarray(explained_variance_ratio, dtype=np.float64)
+            .reshape(-1)
+            .copy()
+            if explained_variance_ratio is not None
+            else np.empty(0, dtype=np.float64)
+        )
+        self.train_loss_ = [] if train_loss is None else [float(train_loss)]
+        self.val_loss_ = []
+        self.epochs_done_ = 0
+        return self
+
     def _require_fitted(self) -> None:
         if self.mean_ is None or self.components_ is None:
             raise RuntimeError("the PCA autoencoder must be fitted before transform")
@@ -118,8 +164,24 @@ class _PcaAutoencoderMixin:
 class AutoencPcaE(_PcaAutoencoderMixin, AutoencBaseE):
     """PCA-equivalent tied linear autoencoder returning latent scores.
 
-    The fit is analytic rather than iterative. It minimizes squared
+    The fit is analytic rather than iterative: the encoder computes
+    ``(X - mean) @ W`` where the columns of ``W`` are the leading right
+    singular vectors of the centered training matrix, minimizing squared
     reconstruction error under a rank-``encoding_size`` linear bottleneck.
+
+    Parameters:
+        input_size: Number of input features per observation.
+        encoding_size: Number of retained principal components.
+
+    References:
+        Baldi, P., & Hornik, K. (1989). Neural networks and principal
+        component analysis: Learning from examples without local minima.
+        Neural Networks, 2(1), 53-58. doi:10.1016/0893-6080(89)90014-2.
+        Jolliffe, I. T. (2002). Principal Component Analysis (2nd ed.).
+        Springer. doi:10.1007/b98835.
+
+    Porting:
+        Mirrors autoenc_pca_e.R. Fidelity: exact.
     """
 
     def __init__(self, input_size: int, encoding_size: int) -> None:
@@ -132,7 +194,27 @@ class AutoencPcaE(_PcaAutoencoderMixin, AutoencBaseE):
 
 
 class AutoencPcaEd(_PcaAutoencoderMixin, AutoencBaseEd):
-    """PCA-equivalent tied linear autoencoder returning reconstructions."""
+    """PCA-equivalent tied linear autoencoder returning reconstructions.
+
+    Projects observations onto the leading ``encoding_size`` principal
+    components and reconstructs them via the tied linear decoder
+    ``Z @ W.T + mean``, achieving the global minimum of squared
+    reconstruction error for a linear bottleneck of rank ``encoding_size``.
+
+    Parameters:
+        input_size: Number of input features per observation.
+        encoding_size: Number of retained principal components.
+
+    References:
+        Baldi, P., & Hornik, K. (1989). Neural networks and principal
+        component analysis: Learning from examples without local minima.
+        Neural Networks, 2(1), 53-58. doi:10.1016/0893-6080(89)90014-2.
+        Jolliffe, I. T. (2002). Principal Component Analysis (2nd ed.).
+        Springer. doi:10.1007/b98835.
+
+    Porting:
+        Mirrors autoenc_pca_ed.R. Fidelity: exact.
+    """
 
     def __init__(self, input_size: int, encoding_size: int) -> None:
         AutoencBaseEd.__init__(self, input_size, encoding_size)

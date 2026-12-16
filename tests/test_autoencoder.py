@@ -62,6 +62,15 @@ def test_pca_autoencoder_validates_dimensions(data):
         AutoencPcaE(5, 2).fit(data)
 
 
+def test_pca_autoencoder_accepts_host_fitted_parameters(data):
+    fitted = AutoencPcaE(4, 2).fit(data)
+    loaded = AutoencPcaE(4, 2).set_fitted_parameters(
+        fitted.mean_, fitted.components_
+    )
+
+    np.testing.assert_allclose(loaded.transform(data), fitted.transform(data))
+
+
 @pytest.fixture
 def data():
     rng = np.random.default_rng(7)
