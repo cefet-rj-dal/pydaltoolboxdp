@@ -2,14 +2,13 @@
 from __future__ import annotations
 
 import numpy as np
-from sklearn.cluster import SpectralClustering
-
 from pydaltoolbox.clustering.base import Clusterer
 from pydaltoolbox.clustering.metrics import (
     metric_adjusted_rand_index,
     metric_entropy,
     metric_purity,
 )
+from sklearn.cluster import SpectralClustering
 
 __all__ = ["SkcluSpectral"]
 

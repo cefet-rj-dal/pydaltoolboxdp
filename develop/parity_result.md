@@ -70,6 +70,9 @@ lados).
 | `han_autoencoder` → `HanAutoencoder` | exato (`1e-7`) | n/a | resíduos, limiar, eventos e seed | `test_events.py`, `test_quality_events.py` |
 | `han_tranad` → `HanTranAd` | n/a (nativa) | exato (`1e-7`) | loss, focus score, resíduos, limiar, eventos, incremental e seed | `test_events.py`, `test_incremental.py` |
 | `hcp_waypoint` → `HcpWaypoint` | exato (`1e-7`) | n/a | resíduos, tau, drift e seed | `test_events.py`, `test_quality_events.py` |
+| `skclu_spectral` → `SkcluSpectral` | n/a (nativa) | `test-clustering.R` (4 PASS) | agrupamento espectral, rótulos e métricas | `test_clustering.py` |
+| `skimp_knn` → `SkimpKnn` | n/a (nativa) | `test-preprocessing.R` (6 PASS) | imputação k-NN sem vazamento | `test_preprocessing.py` |
+| `skfs_kbest/rfe/model` → `SkfsKbest/Rfe/Model` | n/a (nativa) | `test-preprocessing.R` (6 PASS) | seleção de atributos supervisionada | `test_preprocessing.py` |
 
 O backend denso foi apagado somente depois que os gates 1 e 2 ficaram verdes. A referência
 legada permanece congelada em `develop/parity/dense_ref.json`, e a ponte é exercitada por
@@ -101,6 +104,32 @@ Todos os scripts reticulate (`dense`, `denoise`, `conv`, `lstm`, `stacked`, `var
 biblioteca isolada e a wheel local 0.6.0 em venv CPU. As famílias supervisionada e temporal
 também passaram com warnings Python promovidos a erro. As tolerâncias e os eventos da matriz
 acima permaneceram inalterados.
+
+## Revalidação completa (3 camadas) — 2026-12-16 (`1.11.757` ↔ `1.11.757`)
+
+Executada auditoria completa das 3 camadas (`develop/parity.md`) sobre `pydaltoolboxdp 1.11.757`
+(instalado em modo editável; já publicado no PyPI como `1.11.757`) e `daltoolboxdp 1.11.757`
+(versão Boeing alinhada, instalado localmente, `notebooks/conversor.R` `79/79` ok e `R CMD check --as-cran` limpo):
+
+- **Camada 1 (Design & API):** **PASS** — **34** classes únicas em `pydaltoolboxdp.__all__` ↔
+  **32** construtores exportados em `daltoolboxdp/NAMESPACE` (+ `HanAutoencoder`/`HcpWaypoint` no
+  `harbinger`), incluindo as 5 extensões novas da `1.11` (`SkcluSpectral`, `SkimpKnn`,
+  `SkfsKbest`, `SkfsRfe`, `SkfsModel`); `0` símbolos sem par; `daltoolboxdp/inst/python` ausente;
+  zero `source_python` em `daltoolboxdp/R/`.
+- **Camada 2 (Behavioral):** **PASS** — `pytest` no `pydaltoolboxdp` com **160 passed, 0 failed**
+  (todas as guardas R-free `test_quality_*.py` + unitárias + incrementais + contrato);
+  `testthat::test_local()` no `daltoolboxdp` com **69 PASS, 0 FAIL, 0 WARN** (`clustering`: 4,
+  `incremental`: 59, `preprocessing`: 6); todos os **11 gates `*_reticulate.R`** (`adv`, `conv`,
+  `denoise`, `dense`, `lstm`, `stacked`, `supervised`, `timeseries`, `tranad`, `variational` e
+  `events`) **`exact (tolerance=1e-7)`** (`Han` max diff `2.66e-15`, `Waypoint` max diff
+  `1.42e-14`, eventos e `tau` idênticos); `ruff check src tests` limpo (6 ajustes automáticos de
+  ordenação de imports / `PYI041` aplicados).
+- **Camada 3 (Documentation, Credit & Examples):** **PASS** — `tests/test_quality_contract.py`
+  com **41 passed, 0 failed** (`34/34` classes Python com `Parameters:`, `References:` e
+  `Porting:`, `32/32` arquivos R com `@references` alinhados, 0 frases proibidas, `UFCIRJ`,
+  READMEs com badges dinâmicos e 0 versões hardcoded, `notebooks/` ↔ `examples/` pareados com
+  `59 ↔ 59` notebooks Python e `68 ↔ 68` notebooks R, `0` `.docx`, `0` tracebacks, `0` links
+  quebrados).
 
 ## Revalidação completa (3 camadas) — 2026-12-08 (`1.10.747` ↔ `1.10.747`)
 
@@ -185,6 +214,16 @@ Legenda: ✅ implementado · 🔜 próximo · ⬜ planejado · 🗑 redundante/r
 | `skcla_svc` | `ClaSvm` (pydaltoolbox) | — | 🗑 removido do DP em 0.4.0 |
 | `skcla_rf` | `ClaRf` (pydaltoolbox) | — | 🗑 removido do DP em 0.4.0 |
 | `skcla_mlp` | `ClaMlp` (pydaltoolbox) | — | 🗑 removido do DP em 0.4.0 |
+
+### Clustering e pré-processamento (`pydaltoolbox`)
+
+| R | Python | Base | Status |
+|---|---|---|---|
+| `skclu_spectral` | `SkcluSpectral` | `Clusterer` | ✅ 1.11.757 publicada (ponte R e testes) |
+| `skimp_knn` | `SkimpKnn` | `DalTransform` | ✅ 1.11.757 publicada (ponte R e testes) |
+| `skfs_kbest` | `SkfsKbest` | `DalTransform` | ✅ 1.11.757 publicada (ponte R e testes) |
+| `skfs_rfe` | `SkfsRfe` | `DalTransform` | ✅ 1.11.757 publicada (ponte R e testes) |
+| `skfs_model` | `SkfsModel` | `DalTransform` | ✅ 1.11.757 publicada (ponte R e testes) |
 
 ### Séries temporais (`pytspredit`)
 

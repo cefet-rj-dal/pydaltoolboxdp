@@ -7,6 +7,8 @@ import re
 import numpy as np
 import pandas as pd
 import sklearn
+from pydaltoolbox.adjust import adjust_dataframe
+from pydaltoolbox.base import DalTransform
 from sklearn.ensemble import RandomForestClassifier, RandomForestRegressor
 from sklearn.feature_selection import (
     RFE,
@@ -19,9 +21,6 @@ from sklearn.feature_selection import (
 )
 from sklearn.impute import KNNImputer
 from sklearn.linear_model import Lasso, LogisticRegression
-
-from pydaltoolbox.adjust import adjust_dataframe
-from pydaltoolbox.base import DalTransform
 
 __all__ = ["SkfsKbest", "SkfsModel", "SkfsRfe", "SkimpKnn"]
 
@@ -249,8 +248,8 @@ class SkfsRfe(DalTransform):
     def __init__(
         self,
         attribute: str,
-        n_features_to_select: int | float | None = None,
-        step: int | float = 1,
+        n_features_to_select: float | None = None,
+        step: float = 1,
         estimator: str = "random_forest",
         cols: list[str] | None = None,
         random_state: int | None = 42,

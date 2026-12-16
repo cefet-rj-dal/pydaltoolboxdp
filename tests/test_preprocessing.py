@@ -1,7 +1,7 @@
 """Unit tests for scikit-learn preprocessing extensions in pydaltoolboxdp."""
 import numpy as np
-
 import pydaltoolbox as dal
+
 from pydaltoolboxdp import SkfsKbest, SkfsModel, SkfsRfe, SkimpKnn
 
 

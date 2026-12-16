@@ -1,0 +1,143 @@
+"""Analytically fitted linear autoencoders with PCA weights."""
+
+from __future__ import annotations
+
+import numpy as np
+import pandas as pd
+from pydaltoolbox import AutoencBaseE, AutoencBaseEd
+
+__all__ = ["AutoencPcaE", "AutoencPcaEd"]
+
+
+class _PcaAutoencoderMixin:
+    """Shared PCA fit, encoding, and tied linear decoding."""
+
+    def _initialize(self, *, input_size: int, encoding_size: int) -> None:
+        if int(input_size) <= 0:
+            raise ValueError("input_size must be positive")
+        if int(encoding_size) <= 0 or int(encoding_size) > int(input_size):
+            raise ValueError("encoding_size must be between 1 and input_size")
+        self.input_size = int(input_size)
+        self.encoding_size = int(encoding_size)
+        self.mean_: np.ndarray | None = None
+        self.components_: np.ndarray | None = None
+        self.singular_values_: np.ndarray | None = None
+        self.explained_variance_: np.ndarray | None = None
+        self.explained_variance_ratio_: np.ndarray | None = None
+        self.train_loss_: list[float] = []
+        self.val_loss_: list[float] = []
+        self.epochs_done_ = 0
+
+    def _array(self, data) -> np.ndarray:
+        array = data.to_numpy() if isinstance(data, pd.DataFrame) else np.asarray(data)
+        array = np.asarray(array, dtype=np.float64)
+        if array.ndim != 2:
+            raise ValueError("autoencoder data must be a two-dimensional array")
+        if array.shape[1] != self.input_size:
+            raise ValueError(
+                f"expected {self.input_size} features, received {array.shape[1]}"
+            )
+        if array.shape[0] < 2:
+            raise ValueError("PCA autoencoder requires at least two observations")
+        if not np.isfinite(array).all():
+            raise ValueError("autoencoder data contains non-finite values")
+        return array
+
+    @staticmethod
+    def _canonicalize_signs(components: np.ndarray) -> np.ndarray:
+        """Resolve the arbitrary SVD sign without changing the PCA solution."""
+        result = components.copy()
+        for index in range(result.shape[1]):
+            column = result[:, index]
+            pivot = int(np.argmax(np.abs(column)))
+            if column[pivot] < 0:
+                result[:, index] *= -1.0
+        return result
+
+    def fit(self, data, **kwargs):
+        """Fit the globally optimal tied linear autoencoder by exact SVD."""
+        del kwargs
+        array = self._array(data)
+        self.mean_ = array.mean(axis=0)
+        centered = array - self.mean_
+        _, singular_values, right_vectors = np.linalg.svd(
+            centered, full_matrices=False
+        )
+        if self.encoding_size > right_vectors.shape[0]:
+            raise ValueError(
+                "encoding_size cannot exceed the rank available from the observations"
+            )
+        self.components_ = self._canonicalize_signs(
+            right_vectors[: self.encoding_size].T
+        )
+        self.singular_values_ = singular_values[: self.encoding_size].copy()
+        all_variance = singular_values**2 / (array.shape[0] - 1)
+        self.explained_variance_ = all_variance[: self.encoding_size].copy()
+        total_variance = float(all_variance.sum())
+        self.explained_variance_ratio_ = (
+            self.explained_variance_ / total_variance
+            if total_variance > 0
+            else np.zeros(self.encoding_size, dtype=np.float64)
+        )
+        reconstruction = self._decode(self._encode_array(array))
+        self.train_loss_ = [float(np.mean((array - reconstruction) ** 2))]
+        self.val_loss_ = []
+        self.epochs_done_ = 0
+        return self
+
+    def _require_fitted(self) -> None:
+        if self.mean_ is None or self.components_ is None:
+            raise RuntimeError("the PCA autoencoder must be fitted before transform")
+
+    def _encode_array(self, array: np.ndarray) -> np.ndarray:
+        self._require_fitted()
+        return (array - self.mean_) @ self.components_
+
+    def _decode(self, encoded: np.ndarray) -> np.ndarray:
+        self._require_fitted()
+        return encoded @ self.components_.T + self.mean_
+
+    def encode(self, data) -> np.ndarray:
+        return self._encode_array(self._array(data))
+
+    def reconstruct(self, data) -> np.ndarray:
+        array = self._array(data)
+        return self._decode(self._encode_array(array))
+
+    @property
+    def encoder_weights_(self) -> np.ndarray:
+        self._require_fitted()
+        return self.components_
+
+    @property
+    def decoder_weights_(self) -> np.ndarray:
+        self._require_fitted()
+        return self.components_.T
+
+
+class AutoencPcaE(_PcaAutoencoderMixin, AutoencBaseE):
+    """PCA-equivalent tied linear autoencoder returning latent scores.
+
+    The fit is analytic rather than iterative. It minimizes squared
+    reconstruction error under a rank-``encoding_size`` linear bottleneck.
+    """
+
+    def __init__(self, input_size: int, encoding_size: int) -> None:
+        AutoencBaseE.__init__(self, input_size, encoding_size)
+        self._initialize(input_size=input_size, encoding_size=encoding_size)
+
+    def transform(self, data, **kwargs) -> np.ndarray:
+        del kwargs
+        return self.encode(data)
+
+
+class AutoencPcaEd(_PcaAutoencoderMixin, AutoencBaseEd):
+    """PCA-equivalent tied linear autoencoder returning reconstructions."""
+
+    def __init__(self, input_size: int, encoding_size: int) -> None:
+        AutoencBaseEd.__init__(self, input_size, encoding_size)
+        self._initialize(input_size=input_size, encoding_size=encoding_size)
+
+    def transform(self, data, **kwargs) -> np.ndarray:
+        del kwargs
+        return self.reconstruct(data)

@@ -14,11 +14,52 @@ from pydaltoolboxdp import (
     AutoencEd,
     AutoencLstmE,
     AutoencLstmEd,
+    AutoencPcaE,
+    AutoencPcaEd,
     AutoencStackedE,
     AutoencStackedEd,
     AutoencVariationalE,
     AutoencVariationalEd,
 )
+
+
+def test_pca_autoencoder_matches_optimal_rank_reconstruction(data):
+    encoder = AutoencPcaE(4, 2).fit(data)
+    decoder = AutoencPcaEd(4, 2).fit(data)
+    centered = data.astype(np.float64) - data.mean(axis=0, dtype=np.float64)
+    _, _, right_vectors = np.linalg.svd(centered, full_matrices=False)
+    expected = centered @ right_vectors[:2].T @ right_vectors[:2] + data.mean(
+        axis=0, dtype=np.float64
+    )
+
+    assert isinstance(encoder, AutoencBaseE)
+    assert isinstance(decoder, AutoencBaseEd)
+    assert encoder.transform(data).shape == (24, 2)
+    np.testing.assert_allclose(decoder.transform(data), expected, atol=1e-10)
+    np.testing.assert_allclose(
+        encoder.encoder_weights_.T @ encoder.encoder_weights_,
+        np.eye(2),
+        atol=1e-12,
+    )
+    np.testing.assert_allclose(
+        encoder.decoder_weights_, encoder.encoder_weights_.T, atol=0
+    )
+
+
+def test_pca_autoencoder_latent_coordinates_are_uncorrelated(data):
+    model = AutoencPcaE(4, 2).fit(data)
+    covariance = np.cov(model.transform(data), rowvar=False)
+
+    assert abs(covariance[0, 1]) < 1e-12
+    assert model.epochs_done_ == 0
+    assert len(model.train_loss_) == 1
+
+
+def test_pca_autoencoder_validates_dimensions(data):
+    with pytest.raises(ValueError, match="between 1 and input_size"):
+        AutoencPcaE(4, 5)
+    with pytest.raises(ValueError, match="expected 5 features"):
+        AutoencPcaE(5, 2).fit(data)
 
 
 @pytest.fixture

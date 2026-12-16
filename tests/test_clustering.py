@@ -1,8 +1,8 @@
 """Unit and quality tests for Spectral Clustering in pydaltoolboxdp."""
 import numpy as np
+import pydaltoolbox as dal
 import pytest
 
-import pydaltoolbox as dal
 from pydaltoolboxdp import SkcluSpectral
 
 

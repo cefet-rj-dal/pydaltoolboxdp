@@ -10,6 +10,7 @@ from .clustering import SkcluSpectral
 from .convolutional import AutoencConvE, AutoencConvEd
 from .events import HanAutoencoder, HanTranAd, HcpWaypoint
 from .preprocessing import SkfsKbest, SkfsModel, SkfsRfe, SkimpKnn
+from .pca_autoencoder import AutoencPcaE, AutoencPcaEd
 from .recurrent import AutoencLstmE, AutoencLstmEd
 from .stacked import AutoencStackedE, AutoencStackedEd
 from .supervised import SkclaGb, TorchClaMlp, TorchRegMlp, TorchTabFtTransformer, TorchTabResnet
@@ -27,6 +28,8 @@ __all__ = [
     "AutoencEd",
     "AutoencLstmE",
     "AutoencLstmEd",
+    "AutoencPcaE",
+    "AutoencPcaEd",
     "AutoencStackedE",
     "AutoencStackedEd",
     "AutoencVariationalE",
