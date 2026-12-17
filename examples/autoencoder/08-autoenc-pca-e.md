@@ -1,13 +1,21 @@
 # PCA autoencoder — encode
 
-`AutoencPcaE` fits a tied linear autoencoder analytically via exact SVD, mapping
-observations onto the leading `encoding_size` principal components without iterative
-gradient epochs. This mirrors the `daltoolboxdp::autoenc_pca_e()` example.
+`AutoencPcaE` is a tied linear autoencoder whose weights are fitted analytically via
+exact SVD rather than iterative gradient descent. Once fitted, the principal-component
+weights are loaded into frozen PyTorch `nn.Linear` layers that execute every forward
+pass on the configured `dtype` (`"float32"` or `"float64"`) and `device` (`"cpu"` or
+`"cuda"`).
+
+Because a linear autoencoder under squared reconstruction error has no suboptimal local
+minima and spans the leading principal-component subspace (Bourlard & Kamp, 1988; Baldi
+& Hornik, 1989), `AutoencPcaE` provides a fast, deterministic baseline for latent
+representation learning. This example mirrors `daltoolboxdp::autoenc_pca_e()`.
 
 ## Data and preprocessing
 
 
 ```python
+import numpy as np
 import pandas as pd
 import pytspredit as ts
 
@@ -99,12 +107,22 @@ train.head()
 
 ## Fit a 5 → 3 analytic PCA encoder
 
+No training epochs or learning-rate tuning are required (`epochs_done_ == 0`). You can
+optionally choose `dtype="float64"` for double-precision forward passes or
+`device="cuda"` when a GPU is available.
+
 
 ```python
-model = AutoencPcaE(input_size=5, encoding_size=3).fit(train)
+model = AutoencPcaE(
+    input_size=5,
+    encoding_size=3,
+    dtype="float32",
+    device="cpu",
+).fit(train)
 
 pd.DataFrame(
     {
+        "component": [f"pc{i}" for i in range(1, model.encoding_size + 1)],
         "explained_variance": model.explained_variance_,
         "explained_variance_ratio": model.explained_variance_ratio_,
     }
@@ -132,6 +150,7 @@ pd.DataFrame(
   <thead>
     <tr style="text-align: right;">
       <th></th>
+      <th>component</th>
       <th>explained_variance</th>
       <th>explained_variance_ratio</th>
     </tr>
@@ -139,18 +158,80 @@ pd.DataFrame(
   <tbody>
     <tr>
       <th>0</th>
+      <td>pc1</td>
       <td>5.604231e-01</td>
       <td>8.795004e-01</td>
     </tr>
     <tr>
       <th>1</th>
+      <td>pc2</td>
       <td>7.678312e-02</td>
       <td>1.204996e-01</td>
     </tr>
     <tr>
       <th>2</th>
+      <td>pc3</td>
       <td>4.082360e-32</td>
       <td>6.406654e-32</td>
+    </tr>
+  </tbody>
+</table>
+</div>
+
+
+
+Verify that the learned encoder weight columns are orthonormal (`W^T W = I`):
+
+
+```python
+gram = model.encoder_weights_.T @ model.encoder_weights_
+pd.DataFrame(np.round(gram, 6), columns=["pc1", "pc2", "pc3"], index=["pc1", "pc2", "pc3"])
+```
+
+
+
+
+<div>
+<style scoped>
+    .dataframe tbody tr th:only-of-type {
+        vertical-align: middle;
+    }
+
+    .dataframe tbody tr th {
+        vertical-align: top;
+    }
+
+    .dataframe thead th {
+        text-align: right;
+    }
+</style>
+<table border="1" class="dataframe">
+  <thead>
+    <tr style="text-align: right;">
+      <th></th>
+      <th>pc1</th>
+      <th>pc2</th>
+      <th>pc3</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>pc1</th>
+      <td>1.0</td>
+      <td>-0.0</td>
+      <td>0.0</td>
+    </tr>
+    <tr>
+      <th>pc2</th>
+      <td>-0.0</td>
+      <td>1.0</td>
+      <td>0.0</td>
+    </tr>
+    <tr>
+      <th>pc3</th>
+      <td>0.0</td>
+      <td>0.0</td>
+      <td>1.0</td>
     </tr>
   </tbody>
 </table>
@@ -197,31 +278,31 @@ pd.DataFrame(encoded, columns=["pc1", "pc2", "pc3"]).head()
       <th>0</th>
       <td>0.829755</td>
       <td>-0.174452</td>
-      <td>1.511761e-16</td>
+      <td>-1.909211e-08</td>
     </tr>
     <tr>
       <th>1</th>
       <td>0.948537</td>
       <td>-0.086855</td>
-      <td>-1.731249e-16</td>
+      <td>-3.003515e-08</td>
     </tr>
     <tr>
       <th>2</th>
       <td>1.005740</td>
       <td>0.007416</td>
-      <td>1.968318e-16</td>
+      <td>-3.934838e-08</td>
     </tr>
     <tr>
       <th>3</th>
       <td>0.997808</td>
       <td>0.102499</td>
-      <td>2.105407e-16</td>
+      <td>7.683411e-09</td>
     </tr>
     <tr>
       <th>4</th>
       <td>0.925233</td>
       <td>0.192484</td>
-      <td>4.285056e-17</td>
+      <td>3.352761e-08</td>
     </tr>
   </tbody>
 </table>
@@ -231,24 +312,32 @@ pd.DataFrame(encoded, columns=["pc1", "pc2", "pc3"]).head()
 
 
 ```python
-encoded.shape
+encoded.shape, str(encoded.dtype)
 ```
 
 
 
 
-    (10, 3)
+    ((10, 3), 'float32')
 
 
 
-The five lag dimensions are projected analytically onto three orthogonal principal
-components. Consumers can use `AutoencPcaE` anywhere an `AutoencBaseE` transformation is
-accepted.
+## What to observe
+
+- **Analytic optimality:** `fit()` solves the rank-`encoding_size` linear bottleneck in
+  one SVD call (`epochs_done_ == 0`) with deterministic, canonicalized component signs.
+- **PyTorch execution:** `transform()` runs through frozen `nn.Linear` layers on the
+  selected `dtype` and `device`, returning a `(n_samples, encoding_size)` array.
+- **Drop-in compatibility:** `AutoencPcaE` inherits from `AutoencBaseE` and can be used
+  wherever an iterative encoder such as `AutoencE` is accepted.
 
 ## References
 
+- Bourlard, H., & Kamp, Y. (1988). *Auto-association by multilayer perceptrons and
+  singular value decomposition.* Biological Cybernetics, 59(4-5), 291-294.
+  https://doi.org/10.1007/BF00332918
 - Baldi, P., & Hornik, K. (1989). *Neural networks and principal component analysis:
-  Learning from examples without local minima.* Neural Networks, 2(1), 53–58.
+  Learning from examples without local minima.* Neural Networks, 2(1), 53-58.
   https://doi.org/10.1016/0893-6080(89)90014-2
 - Jolliffe, I. T. (2002). *Principal Component Analysis* (2nd ed.). Springer.
   https://doi.org/10.1007/b98835

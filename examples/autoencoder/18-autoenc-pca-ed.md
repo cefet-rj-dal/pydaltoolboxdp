@@ -1,8 +1,13 @@
 # PCA autoencoder — encode and decode
 
 `AutoencPcaEd` exposes the complete encode/decode path of the analytically fitted tied
-linear PCA autoencoder, achieving the global minimum of squared reconstruction error for
-a rank-`encoding_size` linear bottleneck.
+linear PCA autoencoder. The leading `encoding_size` principal components are computed
+via exact SVD and loaded into frozen PyTorch `nn.Linear` encoder and decoder layers,
+achieving the global minimum of squared reconstruction error for a linear bottleneck of
+rank `encoding_size` (Bourlard & Kamp, 1988; Baldi & Hornik, 1989).
+
+This example mirrors `daltoolboxdp::autoenc_pca_ed()` and evaluates reconstruction
+quality on unseen sliding windows.
 
 ## Data and preprocessing
 
@@ -102,12 +107,18 @@ train.head()
 
 
 ```python
-model = AutoencPcaEd(input_size=5, encoding_size=3).fit(train)
+model = AutoencPcaEd(
+    input_size=5,
+    encoding_size=3,
+    dtype="float32",
+    device="cpu",
+).fit(train)
 
 pd.DataFrame(
     {
         "train_mse": model.train_loss_,
         "cumulative_var_ratio": [float(model.explained_variance_ratio_.sum())],
+        "epochs_done": [model.epochs_done_],
     }
 )
 ```
@@ -135,13 +146,15 @@ pd.DataFrame(
       <th></th>
       <th>train_mse</th>
       <th>cumulative_var_ratio</th>
+      <th>epochs_done</th>
     </tr>
   </thead>
   <tbody>
     <tr>
       <th>0</th>
-      <td>1.711635e-32</td>
+      <td>1.540007e-15</td>
       <td>1.0</td>
+      <td>0</td>
     </tr>
   </tbody>
 </table>
@@ -271,27 +284,27 @@ pd.DataFrame({"mse": mse, "R2": pd.Series(r2)})
   <tbody>
     <tr>
       <th>t4</th>
-      <td>1.479114e-32</td>
+      <td>1.419504e-15</td>
       <td>1.0</td>
     </tr>
     <tr>
       <th>t3</th>
-      <td>1.602374e-32</td>
+      <td>1.214964e-15</td>
       <td>1.0</td>
     </tr>
     <tr>
       <th>t2</th>
-      <td>2.619265e-32</td>
+      <td>1.347394e-15</td>
       <td>1.0</td>
     </tr>
     <tr>
       <th>t1</th>
-      <td>2.834969e-32</td>
+      <td>1.625140e-15</td>
       <td>1.0</td>
     </tr>
     <tr>
       <th>t0</th>
-      <td>1.170965e-32</td>
+      <td>5.806352e-16</td>
       <td>1.0</td>
     </tr>
   </tbody>
@@ -300,14 +313,24 @@ pd.DataFrame({"mse": mse, "R2": pd.Series(r2)})
 
 
 
-Because the PCA subspace is globally optimal for linear reconstruction under squared
-error, `AutoencPcaEd` provides a fast, deterministic linear baseline for reconstruction
-and anomaly-detection pipelines.
+## What to observe
+
+- **Global linear lower bound:** Under squared reconstruction error, no linear
+  autoencoder with the same bottleneck size can achieve a lower training MSE than
+  `AutoencPcaEd`.
+- **Precision and device control:** Set `dtype="float64"` when double-precision
+  forward passes are required, or `device="cuda"` for GPU execution.
+- **Downstream pipelines:** Because `AutoencPcaEd` implements `AutoencBaseEd`, it plugs
+  directly into reconstruction-based anomaly and change-point detectors such as
+  `HanAutoencoder` and `HcpWaypoint` as a fast linear baseline.
 
 ## References
 
+- Bourlard, H., & Kamp, Y. (1988). *Auto-association by multilayer perceptrons and
+  singular value decomposition.* Biological Cybernetics, 59(4-5), 291-294.
+  https://doi.org/10.1007/BF00332918
 - Baldi, P., & Hornik, K. (1989). *Neural networks and principal component analysis:
-  Learning from examples without local minima.* Neural Networks, 2(1), 53–58.
+  Learning from examples without local minima.* Neural Networks, 2(1), 53-58.
   https://doi.org/10.1016/0893-6080(89)90014-2
 - Jolliffe, I. T. (2002). *Principal Component Analysis* (2nd ed.). Springer.
   https://doi.org/10.1007/b98835

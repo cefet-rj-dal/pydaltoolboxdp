@@ -35,7 +35,7 @@ def test_pca_autoencoder_matches_optimal_rank_reconstruction(data):
     assert isinstance(encoder, AutoencBaseE)
     assert isinstance(decoder, AutoencBaseEd)
     assert encoder.transform(data).shape == (24, 2)
-    np.testing.assert_allclose(decoder.transform(data), expected, atol=1e-10)
+    np.testing.assert_allclose(decoder.transform(data), expected, atol=2e-6)
     np.testing.assert_allclose(
         encoder.encoder_weights_.T @ encoder.encoder_weights_,
         np.eye(2),
@@ -50,7 +50,7 @@ def test_pca_autoencoder_latent_coordinates_are_uncorrelated(data):
     model = AutoencPcaE(4, 2).fit(data)
     covariance = np.cov(model.transform(data), rowvar=False)
 
-    assert abs(covariance[0, 1]) < 1e-12
+    assert abs(covariance[0, 1]) < 1e-6
     assert model.epochs_done_ == 0
     assert len(model.train_loss_) == 1
 
@@ -68,7 +68,20 @@ def test_pca_autoencoder_accepts_host_fitted_parameters(data):
         fitted.mean_, fitted.components_
     )
 
-    np.testing.assert_allclose(loaded.transform(data), fitted.transform(data))
+    np.testing.assert_allclose(
+        loaded.transform(data), fitted.transform(data), atol=1e-6
+    )
+
+
+def test_pca_autoencoder_runs_a_frozen_torch_network(data):
+    model = AutoencPcaE(4, 2, dtype="float32", device="cpu").fit(data)
+
+    assert isinstance(model.model, torch.nn.Module)
+    assert model.dtype == "float32"
+    assert model.device_.type == "cpu"
+    assert model.torch_num_threads_ == torch.get_num_threads()
+    assert all(not parameter.requires_grad for parameter in model.model.parameters())
+    assert all(parameter.dtype == torch.float32 for parameter in model.model.parameters())
 
 
 @pytest.fixture
